@@ -166,23 +166,38 @@ SCIENCE_PRINCIPLES_PIPELINES.md. Project-specific additions:
 - Sentinel-2 L2A: Copernicus Sentinel data terms (collection licence link in
   the registry). Read that notice for the required attribution wording
   before publishing.
-- RAP and burn severity products: <FILL: citation and terms. Neither appeared
-  on the pages checked 2026-12-03.>
+- MTBS, RAVG and BAER on FSGeodata: FGDC metadata gives no access
+  constraints. MTBS and RAVG: "no restrictions on use, except for reasonable
+  and proper acknowledgement of information sources". BAER: Forest Service
+  no-warranty disclaimer. No named licence (registry burnseverity$licence).
+- RAP: <FILL: citation and terms. They did not appear on the pages checked
+  2026-12-03.>
 
 ## Known pending items
 
 - Project stakes and error asymmetry (Project context): <FILL>.
 - Collaborators and forbidden data sources: <FILL>.
-- Burn severity access method: the portal queues downloads and sends them by
-  email. Choose a programmatic service (candidates are in the registry notes)
-  before implementing fetch_burnseverity().
-- 3DEP lidar: an external drive is needed, and a free LAZ-tile source that
-  lidR can read without PDAL. The AWS EPT bucket needs PDAL, and the raw LAZ
-  bucket is Requester Pays.
+- Burn severity: access is resolved. The six MTBS, RAVG and BAER vector
+  datasets come from FSGeodata (PI, 2026-12-03), and fetch_burnseverity()
+  and scripts/03 run them on arizona_forests. Still open: (1) a source for
+  MTBS and RAVG severity rasters, if needed (none is registered; the
+  FSGeodata RAVG raster gateway is unchecked); (2) repairing invalid source
+  geometries before any area calculation (20,169 of 675,020 in BAER soil
+  burn severity).
+- 3DEP lidar: the planned endpoint is the TNM Access API
+  (registry lidar_3dep$endpoints$tnm_products_api). It lists LAZ tiles that
+  download over HTTPS without credentials and that lidR reads without PDAL
+  (tested 2026-12-03 with a HEAD request only). No point cloud downloads
+  until the PI attaches the external drive; config/project.yaml
+  `allow_point_clouds: false` enforces this, and fetch_lidar() is not yet
+  implemented. Tiles are about 0.2 to 0.27 GB each, so fetch_lidar() must
+  total sizeInBytes and check it against free space before downloading. The
+  AWS EPT bucket (needs PDAL) and the raw LAZ bucket (Requester Pays) are
+  not planned for use.
 - Whether to clip the Coronado (and any other forest) to the Arizona state
   line. Administrative boundaries are currently used unclipped.
 - AOI GeoJSON for the seven planned focus sites (config/aois/README.md).
 - Exclusion and unknown logs (SCIENCE_PRINCIPLES_PIPELINES.md) are not yet
   written, because no script applies QC yet. Add them with the first QC step.
-- RAP and burn severity citation terms.
+- RAP citation terms (burn severity terms are recorded above).
 - Repository licence: none chosen (DESCRIPTION says so). PI decision.

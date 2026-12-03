@@ -11,6 +11,23 @@ Write entries as work completes, then commit and push before the session ends
 or hands back. An entry that lives only in the working tree, or only locally,
 is treated as lost.
 
+## 2026-12-03 18:56 UTC — Step 3: pending items for burn severity and lidar updated
+
+- CLAUDE.md, Known pending items: the burn severity access item is marked
+  resolved (FSGeodata, fetch_burnseverity(), scripts/03). Two items remain:
+  a source for the severity rasters, and repairing invalid geometries before
+  any area calculation. The lidar item now names TNM Access
+  (tnm_products_api) as the planned endpoint. It says no point clouds are to
+  be downloaded until the external drive is attached (enforced by
+  `allow_point_clouds: false`), that fetch_lidar() is not implemented, and
+  that it must check the tile total against free space.
+- CLAUDE.md, Data use: the burn severity use constraints from the FGDC
+  metadata are recorded. RAP is still <FILL>.
+- R/fetch_lidar.R: the docstring and error message still said that no
+  usable LAZ source was registered. They now point to tnm_products_api.
+  Behaviour is unchanged: the function still stops, and point clouds are
+  still disabled.
+
 ## 2026-12-03 18:55 UTC — Step 2: fetch_burnseverity() finished and run on all six datasets
 
 **Code (commit 5abe98b).** New scripts/03_fetch_burnseverity.R runs
