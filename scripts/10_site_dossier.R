@@ -195,7 +195,7 @@ tryCatch({
   # ── PNG panel ────────────────────────────────────────────────────────────
   out_dir <- file.path("outputs/dossiers", aoi_id)
   dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
-  png_path <- file.path(out_dir, paste0(aoi_id, "_dossier.png"))
+  png_path <- file.path(out_dir, paste0(aoi_id, "_dossier_panel.png"))  # distinct stem: write_meta() names metadata by stem
   ink <- "#1f1f1f"; ink2 <- "#5c5c5c"; fill <- "#9fc49a"; accent <- "#b4451f"; grid <- "#e6e6e6"
   png(png_path, width = 4200, height = 2900, res = 250)
   par(family = "sans", col.axis = ink2, fg = ink2)
