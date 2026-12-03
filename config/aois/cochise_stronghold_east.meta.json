@@ -1,0 +1,18 @@
+{
+  "output_file": "cochise_stronghold_east.geojson",
+  "run_datetime_utc": "2026-12-03T23:04:15Z",
+  "pipeline_version": "6df4c5d",
+  "input_sources": [
+    "https://data.fs.usda.gov/geodata/edw/edw_resources/fc/Rec_Infra_RecSite.gdb.zip",
+    "config/aois/aoi_definitions.yaml"
+  ],
+  "r_session_info": "outputs/session_info.txt",
+  "notes": "Provisional AOI, pending PI review. Method: recsite_buffer. Coronado NF sites (managing_org 030501) of the listed types on the east side of the Dragoon Mountains: COCHISE STRONGHOLD (campground, 65000), COCHISE STRONGHOLD TH (trailhead, 65059) and COCHISE EQUESTRIAN TH (trailhead, 65042). Excluded because of their type (interpretive sites): COCHISE NATURE TRAIL 65057, COCHISE STRONGHOLD INTERPRETIVE TRAIL 65058, STRONGHOLD ENTRANCE 65051, ROCKFELLOW INTERPRETIVE SITE 65052. Distances from the campground: the included trailheads are within 1.5 km of each other, and the excluded interpretive sites are 92 m to 2.7 km away. HALF MOON RANCH CABIN RENTAL (lookout/cabin, 66056, 2.9 km) is also excluded because of its type.",
+  "crs": "EPSG:4326",
+  "aoi_id": "cochise_stronghold_east",
+  "status": "provisional",
+  "area_km2_epsg26912": 5.899,
+  "source_registry_entry": "fsgeodata_recreation",
+  "source_layer": "Rec_Infra_RecSite (FSGeodata), 1000 m buffer, dissolved",
+  "feature_ids": ["65000 (site_cn 5128.002231) COCHISE STRONGHOLD (CAMPGROUND)", "65042 (site_cn 5404.002231) COCHISE EQUESTRIAN TH (TRAILHEAD)", "65059 (site_cn 985672010602) COCHISE STRONGHOLD TH (TRAILHEAD)"]
+}

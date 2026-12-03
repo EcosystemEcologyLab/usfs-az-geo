@@ -1,0 +1,18 @@
+{
+  "output_file": "madera_creek.geojson",
+  "run_datetime_utc": "2026-12-03T23:04:15Z",
+  "pipeline_version": "6df4c5d",
+  "input_sources": [
+    "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer",
+    "config/aois/aoi_definitions.yaml"
+  ],
+  "r_session_info": "outputs/session_info.txt",
+  "notes": "Provisional AOI, pending PI review. Method: wbd_huc12. NHDPlus HR has no flowline named \"Madera Creek\" anywhere in Arizona. The only \"Madera\" flowline is \"Madera Canyon Wash\" (GNIS 00037389), which lies wholly within HUC12 150503010601 \"Madera Canyon Wash\" (8.16 km of 8.2 km). A WBD point query in Madera Canyon (31.7128 N, 110.8813 W) returns the same HUC12. Assumed: \"Madera Creek\" means the Madera Canyon drainage in the Santa Rita Mountains. Confirm.",
+  "crs": "EPSG:4326",
+  "aoi_id": "madera_creek",
+  "status": "provisional",
+  "area_km2_epsg26912": 60.425,
+  "source_registry_entry": "wbd",
+  "source_layer": "wbd MapServer layer 6 (12-digit HU)",
+  "feature_ids": "150503010601 Madera Canyon Wash"
+}

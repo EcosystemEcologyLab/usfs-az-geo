@@ -1,0 +1,18 @@
+{
+  "output_file": "riggs_lake.geojson",
+  "run_datetime_utc": "2026-12-03T23:04:15Z",
+  "pipeline_version": "6df4c5d",
+  "input_sources": [
+    "https://data.fs.usda.gov/geodata/edw/edw_resources/fc/Rec_Infra_RecSite.gdb.zip",
+    "config/aois/aoi_definitions.yaml"
+  ],
+  "r_session_info": "outputs/session_info.txt",
+  "notes": "Provisional AOI, pending PI review. Method: recsite_buffer. RIGGS FLAT (campground, 05169), Coronado NF, Pinaleno Mountains. The Arizona \"Riggs\" sites also include RIGGS LAKE (boating site, 68053) and RIGGS FLAT (fishing site, 05167). They are 228 m and 181 m from the campground, but neither is a listed type, so they are excluded. Including them would barely change the AOI.",
+  "crs": "EPSG:4326",
+  "aoi_id": "riggs_lake",
+  "status": "provisional",
+  "area_km2_epsg26912": 3.14,
+  "source_registry_entry": "fsgeodata_recreation",
+  "source_layer": "Rec_Infra_RecSite (FSGeodata), 1000 m buffer, dissolved",
+  "feature_ids": "05169 (site_cn 5013.002231) RIGGS FLAT (CAMPGROUND)"
+}

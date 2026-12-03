@@ -1,0 +1,18 @@
+{
+  "output_file": "pinery_creek.geojson",
+  "run_datetime_utc": "2026-12-03T23:04:15Z",
+  "pipeline_version": "6df4c5d",
+  "input_sources": [
+    "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer",
+    "config/aois/aoi_definitions.yaml"
+  ],
+  "r_session_info": "outputs/session_info.txt",
+  "notes": "Provisional AOI, pending PI review. Method: wbd_huc12. \"Pinery Creek\" is a single GNIS feature in Arizona (00009501, 40.4 km, Coronado NF, west Chiricahua Mountains). It runs through two HUC12s: 150502010402 \"Upper Pinery Creek\" (24.2 km of creek) and 150502010404 \"Lower Pinery Creek\" (16.3 km). Both are included, as the prompt says \"unit(s) containing\". The lower unit reaches beyond the forest; see the area table for the share inside the forest. Alternative: upper unit only.",
+  "crs": "EPSG:4326",
+  "aoi_id": "pinery_creek",
+  "status": "provisional",
+  "area_km2_epsg26912": 155.408,
+  "source_registry_entry": "wbd",
+  "source_layer": "wbd MapServer layer 6 (12-digit HU)",
+  "feature_ids": ["150502010402 Upper Pinery Creek", "150502010404 Lower Pinery Creek"]
+}

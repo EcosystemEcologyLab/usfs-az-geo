@@ -11,6 +11,87 @@ Write entries as work completes, then commit and push before the session ends
 or hands back. An entry that lives only in the working tree, or only locally,
 is treated as lost.
 
+## 2026-12-03 23:05 UTC — Site dossiers, step 2: provisional AOIs proposed; STOPPED for PI review
+
+**Code (commit 6df4c5d).**
+- R/fetch_arcgis.R: fetch_arcgis_layer() queries a registry-named ArcGIS
+  REST layer, pages the results and caches GeoJSON.
+- config/aois/aoi_definitions.yaml: every AOI choice, with its IDs and the
+  alternatives.
+- scripts/04_define_aois.R builds the AOIs. scripts/05_map_aois.R makes the
+  overview map and the area table.
+
+Both scripts were run from a clean tree at 6df4c5d (logs/run/04_* and 05_*
+at 23:04 UTC). Outputs:
+- config/aois/<aoi_id>.geojson (EPSG:4326), tracked, each with a .meta.json
+  and provenance properties
+- outputs/maps/focus_aois_overview.png
+- outputs/aois/aoi_areas.csv and outputs/aois/cave_creek_candidates.csv
+
+**AOIs and areas** (areas computed in EPSG:26912):
+
+| aoi_id | status | source features | area km2 | in forest |
+|---|---|---|---:|---:|
+| madera_creek | provisional | HUC12 150503010601 Madera Canyon Wash | 60.42 | 76.5% |
+| pinery_creek | provisional | HUC12 150502010402 Upper Pinery Creek + 150502010404 Lower Pinery Creek | 155.41 | 30.8% |
+| cave_creek | **unresolved, not built** | candidates below | | |
+| cochise_stronghold_east | provisional | rec sites 65000 COCHISE STRONGHOLD (campground), 65059 COCHISE STRONGHOLD TH, 65042 COCHISE EQUESTRIAN TH; 1 km buffer, dissolved | 5.90 | 100% |
+| cochise_stronghold_west | provisional | rec site 65045 WEST STRONGHOLD TRAILHEAD; 1 km buffer | 3.14 | 100% |
+| riggs_lake | provisional | rec site 05169 RIGGS FLAT (campground); 1 km buffer | 3.14 | 100% |
+| pusch_ridge | provisional | Pusch Ridge Wilderness, wildernessid 10566010343 (WID 477) | 230.38 | 100% |
+
+All seven sites are in the Coronado NF. Checks: the HUC12 areas match WBD
+areasqkm (60.42 vs 60.47; 155.41 vs 155.44), and Pusch Ridge matches
+GIS_ACRES (56,973 ac = 230.6 km2).
+
+**Decisions for the PI (nothing was picked silently):**
+1. **cave_creek.** Seven GNIS features in Arizona are named Cave Creek; five
+   touch a forest. Candidates (GNIS ID: forest, creek km, HUC12):
+   - 00002586: Coronado (Chiricahua Mountains, near 31.90 N 109.16 W),
+     30.4 km, HUC12 150400060202 "Cave Creek"
+   - 00002587: Coronado (Pinaleno Mountains), 5.4 km, HUC12 150400050703
+     "Frye Creek"
+   - 00027376: Coronado (Santa Rita Mountains), 8.8 km, HUC12 150503020101
+     "Gardner Canyon"
+   - 00027377: Apache-Sitgreaves, 4.4 km, HUC12 150400040901 "Sardine Creek"
+   - 00027378: Tonto (north of Phoenix), 74 km, crossing 5 HUC12s
+     (150701020601 to 150701020605)
+   - outside the forests: 00002584 (13.4 km, French Creek HUC12) and
+     00002585 (21.5 km, HUC12 150601030201 "Cave Creek")
+2. **madera_creek.** No flowline named "Madera Creek" exists in Arizona in
+   NHDPlus HR. I used the HUC12 that contains "Madera Canyon Wash" (GNIS
+   00037389), which is also the HUC12 at Madera Canyon. Confirm. A quarter
+   of the HUC12 lies outside the forest, down the wash.
+3. **pinery_creek.** The creek crosses two HUC12s, and both are included, as
+   the prompt specified ("unit(s)"). Lower Pinery Creek is mostly
+   off-forest, so the AOI is only 31% in the forest. Alternative: the upper
+   unit only.
+4. **cochise_stronghold_west.** Only WEST STRONGHOLD TRAILHEAD is named for
+   the West Stronghold. COUNCIL ROCKS (day use, 65004, 3.9 km away) and
+   SLAVIN TH (65055, 6.2 km) are west-side sites of the listed types that
+   were not used. The east and west AOIs are 3.0 km apart and do not overlap.
+5. **Site types.** I used the three named types (campground, trailhead, day
+   use area). This excludes interpretive sites near the east stronghold and
+   the Riggs Lake boating and fishing sites (within 230 m of the campground).
+6. **pusch_ridge.** The Forest Service boundary status is "Provisional,
+   Subject to Change".
+
+**Data problems found.**
+- FS recreation sites: site_id is not unique nationally (31,421 records,
+  29,301 site_ids). For example, 65051 and 68053 each name two sites 900 to
+  1,600 km apart. The AOIs are keyed on site_cn, which is unique, and the
+  script checks that exactly one record matches each site_cn.
+- The EDW recreation-site MapServer returns HTTP 400 ("Unable to complete
+  operation") for LIKE queries and for some bounding boxes. The national
+  recreation-site file (9 MB) is used instead.
+
+**Disk.** The data store is 1.0 GiB (burn severity 304 MB, FSGeodata
+boundaries 39 MB, recreation sites 9 MB, WBD 3.7 MB, NHD 0.3 MB). The volume
+has 70 GiB free.
+
+**Stopped here, as the prompt directs.** Step 3 (site dossiers) waits for
+the PI's review of the AOIs.
+
 ## 2026-12-03 22:53 UTC — Site dossiers, step 1: eight new registry entries
 
 Each endpoint was tested on 2026-12-03 with HEAD requests, metadata calls or

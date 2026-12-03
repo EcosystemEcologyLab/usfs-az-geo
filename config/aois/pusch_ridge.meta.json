@@ -1,0 +1,18 @@
+{
+  "output_file": "pusch_ridge.geojson",
+  "run_datetime_utc": "2026-12-03T23:04:15Z",
+  "pipeline_version": "6df4c5d",
+  "input_sources": [
+    "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_Wilderness_02/MapServer",
+    "config/aois/aoi_definitions.yaml"
+  ],
+  "r_session_info": "outputs/session_info.txt",
+  "notes": "Provisional AOI, pending PI review. Method: wilderness. Pusch Ridge Wilderness (WID 477, GIS_ACRES 56,973). The FS BOUNDARYSTATUS is \"Provisional, Subject to Change\".",
+  "crs": "EPSG:4326",
+  "aoi_id": "pusch_ridge",
+  "status": "provisional",
+  "area_km2_epsg26912": 230.381,
+  "source_registry_entry": "fsgeodata_wilderness",
+  "source_layer": "EDW_Wilderness_02 MapServer layer 0 (National Wilderness Areas)",
+  "feature_ids": "10566010343 Pusch Ridge Wilderness"
+}
