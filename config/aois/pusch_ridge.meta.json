@@ -1,7 +1,7 @@
 {
   "output_file": "pusch_ridge.geojson",
-  "run_datetime_utc": "2026-12-03T23:42:15Z",
-  "pipeline_version": "3d48555-dirty",
+  "run_datetime_utc": "2026-12-03T23:42:45Z",
+  "pipeline_version": "c6943b9",
   "input_sources": [
     "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_Wilderness_02/MapServer",
     "config/aois/aoi_definitions.yaml"

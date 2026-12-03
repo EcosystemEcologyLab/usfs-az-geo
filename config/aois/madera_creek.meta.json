@@ -1,7 +1,7 @@
 {
   "output_file": "madera_creek.geojson",
-  "run_datetime_utc": "2026-12-03T23:42:13Z",
-  "pipeline_version": "3d48555-dirty",
+  "run_datetime_utc": "2026-12-03T23:42:45Z",
+  "pipeline_version": "c6943b9",
   "input_sources": [
     "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer",
     "config/aois/aoi_definitions.yaml"
