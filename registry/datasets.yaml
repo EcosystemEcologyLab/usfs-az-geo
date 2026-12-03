@@ -119,8 +119,13 @@ sources:
       FGDC time-period fields: MTBS 1984-01-01 to 2018-01-01, RAVG 2012-01-01
       to 2022-01-01, BAER assessment boundary 2024-06-15 to present, BAER soil
       burn severity 2024-04-01 to present. The dataset page lists refreshes up
-      to Nov 2026, so these fields may be stale. Read the actual range from
-      the data (YEAR, Fire_Year, IG_DATE).
+      to Nov 2026, so these fields are stale. Observed in the arizona_forests
+      subsets (downloaded 2026-12-03): MTBS boundaries YEAR 1985 to 2026 and
+      fire points IG_DATE 1985-06-13 to 2026-06-20; RAVG FIRE_YEAR 2007 to
+      2025 (both files); BAER assessment IG_DATE 2024-05-18 to 2026-06-20;
+      BAER soil burn severity (no ignition date) EST_CONTAINMENT_DATE
+      2024-05-31 to 2026-07-18. Date fields are stored as midnight UTC: read
+      them in UTC, or they show as the previous day in local time.
     last_checked: 2026-12-03
     status: verified
     fetch_status: >-

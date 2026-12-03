@@ -11,6 +11,35 @@ Write entries as work completes, then commit and push before the session ends
 or hands back. An entry that lives only in the working tree, or only locally,
 is treated as lost.
 
+## 2026-12-03 22:42 UTC — Site dossiers, step 0: open items
+
+Prompt saved verbatim at logs/prompts/2026-12-03_site_dossiers.md.
+
+- scripts/03_fetch_burnseverity.R: completed for all six datasets. Run log
+  logs/run/03_fetch_burnseverity_20261203T182953Z.log; every .meta.json is
+  at 5abe98b. The feature counts are in the 18:55 UTC entry (763, 677, 189,
+  332, 10, 27,233). Date ranges found in the arizona_forests subsets, read
+  in UTC:
+
+  | dataset | field | range |
+  |---|---|---|
+  | mtbs_burn_area_boundary | YEAR / IG_DATE | 1985 to 2026 (1985-06-13 to 2026-06-20); 2 fires in 2026, 15 in 2025 |
+  | mtbs_fire_occurrence_pt | IG_DATE | 1985-06-13 to 2026-06-20 |
+  | ravg_perimeters | FIRE_YEAR | 2007 to 2025 |
+  | ravg_perimeters_by_forest | FIRE_YEAR | 2007 to 2025 |
+  | baer_assessment_boundary | IG_DATE | 2024-05-18 to 2026-06-20 (10 fires) |
+  | baer_soil_burn_severity | EST_CONTAINMENT_DATE (no ignition date) | 2024-05-31 to 2026-07-18 (10 fires; High 2,481, Moderate 10,018, Low 5,780, Very Low or Unburned 8,954 polygons) |
+
+  The FGDC time-period fields are stale: they give MTBS 1984 to 2018 and
+  RAVG 2012 to 2022. The registry date_range now records the observed
+  ranges. Caveat: the date fields are stored as midnight UTC. Read in local
+  time (UTC-7) they show as the previous day at 17:00, so dates must be
+  read in UTC.
+- The departures list, the MIT licence and the CLAUDE.md pending items for
+  burn severity and lidar were already done earlier in this session (18:55
+  to 18:57 UTC; commits 8e4d4c6, f0b71f7, eb51014). Licence: MIT, because
+  lab-principles specifies none.
+
 ## 2026-12-03 18:57 UTC — Step 5: MIT licence added
 
 lab-principles at the adopted commit (e5d50956) does not mention a licence:
