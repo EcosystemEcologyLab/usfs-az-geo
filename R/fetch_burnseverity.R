@@ -53,6 +53,22 @@ fetch_burnseverity <- function(aoi_sf, aoi, dataset, refresh = FALSE, log = mess
   log("burnseverity: ", nrow(sub), " of ", nrow(x), " features intersect AOI '", aoi, "'")
 
   sf::st_write(sub, out_path, layer = dataset, delete_dsn = TRUE, quiet = TRUE)
+
+  # Tracked manifest of the cached national download (CLAUDE.md, source_snapshot).
+  zip_path <- attr(gdb, "zip_path")
+  zip_md5 <- unname(tools::md5sum(zip_path))
+  snap_path <- file.path("data/snapshots", paste0("burnseverity_", dataset, ".json"))
+  prev <- if (file.exists(snap_path)) jsonlite::read_json(snap_path) else NULL
+  if (is.null(prev) || !identical(prev$md5, zip_md5)) {
+    jsonlite::write_json(list(
+      source = "burnseverity", endpoint = dataset, url = url, cached_file = zip_path,
+      bytes = file.size(zip_path), md5 = zip_md5,
+      file_mtime_utc = format(file.mtime(zip_path), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
+      recorded_utc = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+    ), snap_path, auto_unbox = TRUE, pretty = TRUE)
+    log("burnseverity: snapshot manifest written: ", snap_path, " md5 ", zip_md5)
+  }
+
   write_meta(
     out_path,
     input_sources = c(url, reg$metadata[[dataset]]),
@@ -65,7 +81,7 @@ fetch_burnseverity <- function(aoi_sf, aoi, dataset, refresh = FALSE, log = mess
     extra = list(
       dataset = dataset, aoi = aoi, n_features = nrow(sub), n_source_features = nrow(x),
       source_registry_entry = "burnseverity", source_last_checked = reg$last_checked,
-      source_zip_md5 = unname(tools::md5sum(attr(gdb, "zip_path")))
+      source_snapshot = snap_path, source_zip_md5 = zip_md5
     )
   )
   log("burnseverity: wrote ", out_path)

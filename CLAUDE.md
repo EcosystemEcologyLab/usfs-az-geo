@@ -86,6 +86,10 @@ No source registered so far needs credentials.
      data/processed/fsgeodata/arizona_forests/
   2. scripts/02_map_forests.R: map at outputs/maps/az_national_forests.png
      (needs the output of 01)
+  3. scripts/03_fetch_burnseverity.R: the six MTBS, RAVG and BAER datasets
+     from FSGeodata, subset to features intersecting the six forests
+     (unclipped, source CRS), written to
+     data/extracted/burnseverity/arizona_forests/ (needs the output of 01)
 
 ## Hard rules for this project
 
