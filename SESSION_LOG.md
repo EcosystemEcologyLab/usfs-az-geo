@@ -11,6 +11,31 @@ Write entries as work completes, then commit and push before the session ends
 or hands back. An entry that lives only in the working tree, or only locally,
 is treated as lost.
 
+## 2026-12-03 18:00 UTC — Pre-publication audit; repository made public
+
+At the PI's request, the full git history (all branches, 3 commits, 28 paths)
+was audited before the visibility change.
+
+- No data: only code, config, governance docs, renv files and one 410-byte
+  snapshot manifest (URL, bytes, md5) were ever committed. The largest blob
+  is renv.lock (165 KB). data/raw, data/extracted, data/processed,
+  outputs/, logs/run/ and .env are gitignored and were never committed.
+- No credentials. A pattern scan of every diff (keys, tokens, passwords,
+  private keys, AWS, GitHub and Google key formats) found only renv's own
+  token-handling code and documentation text. No source needs credentials.
+- No restricted sources. FSGeodata is public, and the snapshot holds only a
+  public URL and checksum. The lab-principles repo that the governance files
+  come from is itself public.
+- Exposed once public: the commit author email (David Moore's gmail
+  address) and the machine name in CLAUDE.md. The PI's name and the lab
+  repository are already public.
+
+Changed with `gh repo edit --visibility public`; GitHub now reports PUBLIC.
+CLAUDE.md is updated to match. No licence has been chosen, so by default the
+code is visible but not licensed for reuse (still a pending PI decision). The
+uncommitted burn severity and lidar work from the dropped session was not
+included in this commit.
+
 ## 2026-12-03 17:57 UTC — Recovery audit after a dropped session
 
 A read-only audit after the previous session dropped mid-task (broken pipe).

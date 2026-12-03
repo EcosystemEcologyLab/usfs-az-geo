@@ -30,7 +30,7 @@ conservative default.>
 
 - PI: David J. P. Moore
 - Collaborators: <FILL>
-- Repository: https://github.com/EcosystemEcologyLab/usfs-az-geo (private)
+- Repository: https://github.com/EcosystemEcologyLab/usfs-az-geo (public since 2026-12-03, PI decision)
 
 ## Language, packages, and environment
 
