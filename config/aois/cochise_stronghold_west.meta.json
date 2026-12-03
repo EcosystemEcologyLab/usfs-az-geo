@@ -1,18 +1,18 @@
 {
   "output_file": "cochise_stronghold_west.geojson",
-  "run_datetime_utc": "2026-12-03T23:04:15Z",
-  "pipeline_version": "6df4c5d",
+  "run_datetime_utc": "2026-12-03T23:42:15Z",
+  "pipeline_version": "3d48555-dirty",
   "input_sources": [
     "https://data.fs.usda.gov/geodata/edw/edw_resources/fc/Rec_Infra_RecSite.gdb.zip",
     "config/aois/aoi_definitions.yaml"
   ],
   "r_session_info": "outputs/session_info.txt",
-  "notes": "Provisional AOI, pending PI review. Method: recsite_buffer. Only one site of the listed types is named for the West Stronghold: WEST STRONGHOLD TRAILHEAD (65045). Two other west-side sites of the listed types were NOT used, because nothing in the data ties them to \"west stronghold\": COUNCIL ROCKS INTERPRETIVE TRAIL (day use area, 65004; 3.9 km from the trailhead) and SLAVIN TRAILHEAD (65055; 6.2 km). The west trailhead is 3.0 km from the east campground, so the east and west AOIs do not overlap. Add them here if the PI wants a wider West Stronghold AOI.",
+  "notes": "AOI status: approved. Method: recsite_buffer. PI decision 2026-12-03: WEST STRONGHOLD TRAILHEAD (65045) plus COUNCIL ROCKS INTERPRETIVE TRAIL (day use area, 65004, 3.9 km away); not SLAVIN TRAILHEAD (65055). Council Rocks has rock art: public outputs must give no site-level impact detail there (sensitive_site_cn). The two 1 km buffers do not touch, so this AOI has two parts.",
   "crs": "EPSG:4326",
   "aoi_id": "cochise_stronghold_west",
-  "status": "provisional",
-  "area_km2_epsg26912": 3.14,
+  "status": "approved",
+  "area_km2_epsg26912": 6.28,
   "source_registry_entry": "fsgeodata_recreation",
   "source_layer": "Rec_Infra_RecSite (FSGeodata), 1000 m buffer, dissolved",
-  "feature_ids": "65045 (site_cn 5405.002231) WEST STRONGHOLD TRAILHEAD (TRAILHEAD)"
+  "feature_ids": ["65045 (site_cn 5405.002231) WEST STRONGHOLD TRAILHEAD (TRAILHEAD)", "65004 (site_cn 5143.002231) COUNCIL ROCKS INTERPRETIVE TRAIL (DAY USE AREA)"]
 }

@@ -1,0 +1,18 @@
+{
+  "output_file": "cave_creek.geojson",
+  "run_datetime_utc": "2026-12-03T23:42:15Z",
+  "pipeline_version": "3d48555-dirty",
+  "input_sources": [
+    "https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer",
+    "config/aois/aoi_definitions.yaml"
+  ],
+  "r_session_info": "outputs/session_info.txt",
+  "notes": "AOI status: approved. Method: wbd_huc12. PI decision 2026-12-03: Cave Creek GNIS 00002586 (Chiricahua Mountains, Coronado NF, 30.4 km), which lies wholly within HUC12 150400060202 \"Cave Creek\". Six other Arizona features named Cave Creek were not chosen (00002584, 00002585, 00002587, 00027376, 00027377, 00027378).",
+  "crs": "EPSG:4326",
+  "aoi_id": "cave_creek",
+  "status": "approved",
+  "area_km2_epsg26912": 145.437,
+  "source_registry_entry": "wbd",
+  "source_layer": "wbd MapServer layer 6 (12-digit HU)",
+  "feature_ids": "150400060202 Cave Creek"
+}
