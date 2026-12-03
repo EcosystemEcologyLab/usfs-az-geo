@@ -11,6 +11,52 @@ Write entries as work completes, then commit and push before the session ends
 or hands back. An entry that lives only in the working tree, or only locally,
 is treated as lost.
 
+## 2026-12-03 18:55 UTC — Step 2: fetch_burnseverity() finished and run on all six datasets
+
+**Code (commit 5abe98b).** New scripts/03_fetch_burnseverity.R runs
+fetch_burnseverity() for every dataset in the registry entry, with the
+arizona_forests AOI (the union of the six forests from script 01). For each
+dataset, fetch_burnseverity() now also writes a tracked source manifest,
+data/snapshots/burnseverity_<dataset>.json (URL, bytes, md5, file time), and
+records it as `source_snapshot` in the .meta.json. CLAUDE.md lists the script
+in the run order.
+
+**Run.** logs/run/03_fetch_burnseverity_20261203T182953Z.log, started from a
+clean tree at 5abe98b; it took 24.6 minutes, almost all of it downloading.
+All six .meta.json files record pipeline_version 5abe98b. The earlier BAER
+assessment subset was tagged 6f15c6f-dirty, so it was deleted (it is a
+derived, gitignored file) and rebuilt by this run. The cached raw zip was
+reused, and its md5 is unchanged (9c3894769b3d8f39dc49066e63b0cfbb). The
+interrupted MTBS .part file was overwritten by a complete download.
+
+| dataset | source features | intersect AOI | invalid in source (kept) | zip bytes |
+|---|---:|---:|---:|---:|
+| mtbs_burn_area_boundary | 31,515 | 763 | 13 | 109,983,208 |
+| mtbs_fire_occurrence_pt | 31,515 | 677 | 0 | 2,832,321 |
+| ravg_perimeters | 1,407 | 189 | 67 | 23,878,126 |
+| ravg_perimeters_by_forest | 2,927 | 332 | 209 | 29,832,271 |
+| baer_assessment_boundary | 248 | 10 | 27 | 9,223,152 |
+| baer_soil_burn_severity | 675,020 | 27,233 | 20,169 | 134,179,497 |
+
+Outputs are in data/extracted/burnseverity/arizona_forests/<dataset>.gpkg.
+They are unclipped and in the source CRS (NAD83, EPSG:4269), tested with
+planar GEOS intersects (s2 off). Invalid geometries were not repaired. They
+take part in the intersects test as they are, so a malformed polygon could
+in principle be wrongly included or excluded. This has not been checked.
+
+**Caveats for the PI.**
+- MTBS burn area boundaries and fire occurrence points both have 31,515
+  features, but 763 boundaries and 677 points fall in the AOI. A large
+  perimeter can intersect a forest while its ignition point lies outside.
+- BAER soil burn severity has 3% invalid geometries (20,169), and GDAL warned
+  about polygons with more than 100 parts. Repair them before computing
+  areas.
+- These are perimeters, points and classified BAER polygons. MTBS and RAVG
+  severity rasters still need a separate source.
+
+**Disk.** The data store is 1.0 GiB; the volume has 71 GiB free (threshold
+40).
+
 ## 2026-12-03 18:29 UTC — Step 1: work in progress from the dropped session committed
 
 The uncommitted changes from the dropped session are committed as ba38505 and

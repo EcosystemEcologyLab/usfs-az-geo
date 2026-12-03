@@ -1,0 +1,10 @@
+{
+  "source": "burnseverity",
+  "endpoint": "mtbs_burn_area_boundary",
+  "url": "https://data.fs.usda.gov/geodata/edw/edw_resources/fc/S_USA.MTBS_BURN_AREA_BOUNDARY.gdb.zip",
+  "cached_file": "data/raw/burnseverity/national/S_USA.MTBS_BURN_AREA_BOUNDARY.gdb.zip",
+  "bytes": 109983208,
+  "md5": "0901f7ee912a20759d942418a3f3478e",
+  "file_mtime_utc": "2026-12-03T18:38:12Z",
+  "recorded_utc": "2026-12-03T18:38:20Z"
+}

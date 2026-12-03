@@ -1,0 +1,10 @@
+{
+  "source": "burnseverity",
+  "endpoint": "mtbs_fire_occurrence_pt",
+  "url": "https://data.fs.usda.gov/geodata/edw/edw_resources/fc/S_USA.MTBS_FIRE_OCCURRENCE_PT.gdb.zip",
+  "cached_file": "data/raw/burnseverity/national/S_USA.MTBS_FIRE_OCCURRENCE_PT.gdb.zip",
+  "bytes": 2832321,
+  "md5": "f2eeb7d6313734a78f2f982905058a55",
+  "file_mtime_utc": "2026-12-03T18:38:34Z",
+  "recorded_utc": "2026-12-03T18:38:35Z"
+}

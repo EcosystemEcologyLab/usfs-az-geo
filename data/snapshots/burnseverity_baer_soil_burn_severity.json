@@ -1,0 +1,10 @@
+{
+  "source": "burnseverity",
+  "endpoint": "baer_soil_burn_severity",
+  "url": "https://data.fs.usda.gov/geodata/edw/edw_resources/fc/S_USA.Emer_BAERSoilBurnSeverity_EXTERNAL.gdb.zip",
+  "cached_file": "data/raw/burnseverity/national/S_USA.Emer_BAERSoilBurnSeverity_EXTERNAL.gdb.zip",
+  "bytes": 134179497,
+  "md5": "3bf725e03d4d469002ff2ed17d9a1c58",
+  "file_mtime_utc": "2026-12-03T18:53:54Z",
+  "recorded_utc": "2026-12-03T18:54:31Z"
+}

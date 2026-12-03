@@ -1,0 +1,10 @@
+{
+  "source": "burnseverity",
+  "endpoint": "ravg_perimeters",
+  "url": "https://data.fs.usda.gov/geodata/edw/edw_resources/fc/S_USA.Fire_RAVG_Perimeters_PostfireVegChg.gdb.zip",
+  "cached_file": "data/raw/burnseverity/national/S_USA.Fire_RAVG_Perimeters_PostfireVegChg.gdb.zip",
+  "bytes": 23878126,
+  "md5": "6299c28674f1bddec4d1936b08877326",
+  "file_mtime_utc": "2026-12-03T18:40:32Z",
+  "recorded_utc": "2026-12-03T18:40:33Z"
+}

@@ -123,7 +123,9 @@ sources:
       the data (YEAR, Fire_Year, IG_DATE).
     last_checked: 2026-12-03
     status: verified
-    fetch_status: implemented (R/fetch_burnseverity.R)
+    fetch_status: >-
+      implemented (R/fetch_burnseverity.R, scripts/03_fetch_burnseverity.R);
+      all six datasets tested on arizona_forests 2026-12-03 at commit 5abe98b
     notes: >-
       Replaces the burnseverity.cr.usgs.gov portal as the endpoint (PI
       decision 2026-12-03); the portal queues downloads and sends them by
