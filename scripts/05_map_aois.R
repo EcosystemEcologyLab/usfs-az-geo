@@ -99,7 +99,7 @@ tryCatch({
   pts <- sf::st_coordinates(sf::st_point_on_surface(sf::st_geometry(aois)))
   points(pts, pch = 21, bg = accent, col = edge, cex = 1.5, lwd = 1.5)
   akey <- paste0("A", seq_len(nrow(aois)))
-  text(pts, labels = akey, pos = ifelse(aois$aoi_id %in% c("cochise_stronghold_west", "madera_creek", "riggs_lake"), 2, 4),
+  text(pts, labels = akey, pos = ifelse(aois$aoi_id %in% c("cochise_stronghold_west", "madera_creek", "riggs_lake"), 2, ifelse(aois$aoi_id == "pinery_creek", 3, 4)),
        cex = 0.62, col = ink, font = 2, offset = 0.45)
   key <- paste(akey, aois$aoi_id)
   if (!is.null(cand_sf)) {
