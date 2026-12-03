@@ -11,6 +11,15 @@ Write entries as work completes, then commit and push before the session ends
 or hands back. An entry that lives only in the working tree, or only locally,
 is treated as lost.
 
+## 2026-12-03 18:29 UTC — Step 1: work in progress from the dropped session committed
+
+The uncommitted changes from the dropped session are committed as ba38505 and
+pushed: R/fetch_burnseverity.R (implementation), R/fetch_fsgeodata.R (shared
+download_gdb_zip() helper, timeout 600 to 1800 s) and registry/datasets.yaml
+(burnseverity rewritten for the six FSGeodata files; lidar_3dep with TNM
+Access as the planned endpoint). They were committed unchanged, as they were
+left. At this point only baer_assessment_boundary had been tested.
+
 ## 2026-12-03 18:00 UTC — Pre-publication audit; repository made public
 
 At the PI's request, the full git history (all branches, 3 commits, 28 paths)
