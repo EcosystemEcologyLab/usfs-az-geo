@@ -11,7 +11,71 @@ Write entries as work completes, then commit and push before the session ends
 or hands back. An entry that lives only in the working tree, or only locally,
 is treated as lost.
 
-## 2026-12-03 18:56 UTC — Step 3: pending items for burn severity and lidar updated
+## 2026-12-03 18:55 UTC — Step 4: departures from the setup prompt, rebuilt
+
+The setup report's "Where I departed from what you approved" list existed only
+in terminal scrollback and was lost when the session dropped. This list is
+rebuilt by comparing the repo at 6f15c6f (the end of setup) with
+logs/prompts/2026-12-03_repo_setup.md and the PI decisions recorded there. It
+covers only what can be seen in the repo. Anything the original list said
+about the session's own conduct cannot be recovered.
+
+Not repeated here: the conflicts the PI resolved in writing (data layout and
+symlinks, gitignored outputs, the v2.0 execution model, .env.example, the
+initialize-lab-repo skill, no PDAL or Python). The 15:55 UTC entry lists them.
+
+**Departures from what was approved or asked**
+1. jsonlite is a direct dependency (DESCRIPTION Imports; used for .meta.json,
+   snapshot manifests and API bodies). It is not on the PI's approved list.
+   It was flagged at setup but never approved.
+2. .Rprofile sets `options(pkgType = "binary")` on macOS. The prompt did not
+   ask for this. It was added after the first renv install failed to build
+   sf from source.
+3. Registry completeness. The prompt asked for provider, endpoint, access
+   method, licence, resolution, date range, last_checked and status in every
+   entry. At setup, burnseverity had licence, resolution and date_range
+   null, and rap had licence null. (burnseverity was filled in later, in
+   ba38505; rap's licence is still null.)
+4. "Verified" was used loosely. burnseverity was marked verified when only
+   its landing page had been tested and it had no programmatic access.
+   lidar_3dep was marked verified for an AWS source that the approved plan
+   (lidR only, LAZ tiles) cannot use. The status records that an endpoint
+   responded, not that it is usable.
+5. "R/ fetch functions, one per source": two of the five were stubs that
+   stop() with an explanation: fetch_burnseverity() (implemented later, in
+   ba38505) and fetch_lidar(). fetch_stac() searches and caches item
+   metadata only; it does not download imagery.
+6. "If something fails or is ambiguous, stop and report rather than working
+   around it": the burn severity and lidar blockers were recorded as stubs
+   and pending items, and setup carried on to the first result rather than
+   stopping. Those two blockers did not affect the boundary result.
+7. "Log each session in SESSION_LOG.md, newest first": the first-result entry
+   was inserted inside the preamble's header-format sentence, so the log was
+   malformed. It was repaired at 17:57 UTC.
+8. .env.example still holds template text that does not apply here:
+   Codespace Secrets, a README.md that does not exist, and AmeriFlux example
+   variables.
+
+**Added beyond the prompt (lab-driven or protective, not asked for)**
+- `allow_point_clouds: false` and `min_free_gib: 40` in config/project.yaml,
+  enforced in code, to apply PI decision 1.
+- data/snapshots/ source manifests, and `source_snapshot`,
+  `source_registry_entry` and `pipeline_version` (with a -dirty suffix) in
+  every .meta.json.
+- DESCRIPTION (for renv only; it declared "no licence chosen") and
+  check_pipeline_config().
+- config/forests.yaml records `match_field`, `adminforestid` and
+  `short_name`, and script 01 stops if the source data no longer matches
+  them.
+- config/aois/README.md proposes aoi_ids for the seven sites; they are
+  marked as proposed and have no geometry.
+
+**Outstanding from the prompt**
+- "Report ... what you suggest next": that report was terminal-only and is
+  lost.
+- RAP licence and citation terms (registry rap$licence is null).
+
+## 2026-12-03 18:55 UTC — Step 3: pending items for burn severity and lidar updated
 
 - CLAUDE.md, Known pending items: the burn severity access item is marked
   resolved (FSGeodata, fetch_burnseverity(), scripts/03). Two items remain:
