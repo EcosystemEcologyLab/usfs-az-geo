@@ -11,6 +11,19 @@ Write entries as work completes, then commit and push before the session ends
 or hands back. An entry that lives only in the working tree, or only locally,
 is treated as lost.
 
+## 2026-12-03 18:57 UTC — Step 5: MIT licence added
+
+lab-principles at the adopted commit (e5d50956) does not mention a licence:
+none of its README, CLAUDE.md, CHANGELOG, SCIENCE_PRINCIPLES files,
+templates or prompts/new_project_init.md specify one. So the PI's default,
+MIT, applies. LICENSE.md follows the form used in the other lab repos
+(SW_Biomass, fluxtower-sites, AGB-products): the standard MIT text with
+"Copyright (c) 2026 usfs-az-geo authors". DESCRIPTION now reads
+`License: MIT (see LICENSE.md)`, and the CLAUDE.md pending item is updated.
+The licence covers the repository's code and text. Data fetched by the
+pipeline stay under their sources' terms. The other lab repos also have a
+CITATION.cff; this repo does not yet.
+
 ## 2026-12-03 18:55 UTC — Step 4: departures from the setup prompt, rebuilt
 
 The setup report's "Where I departed from what you approved" list existed only

@@ -6,7 +6,7 @@ Description: Data acquisition and analysis pipeline for the six Arizona
     national forests (Apache-Sitgreaves, Coconino, Coronado, Kaibab, Prescott,
     Tonto). Not intended for installation as a package; this file declares
     dependencies for renv.
-License: none chosen yet (private lab repository; see CLAUDE.md)
+License: MIT (see LICENSE.md)
 Encoding: UTF-8
 Imports:
     terra,

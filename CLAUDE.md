@@ -200,4 +200,7 @@ SCIENCE_PRINCIPLES_PIPELINES.md. Project-specific additions:
 - Exclusion and unknown logs (SCIENCE_PRINCIPLES_PIPELINES.md) are not yet
   written, because no script applies QC yet. Add them with the first QC step.
 - RAP citation terms (burn severity terms are recorded above).
-- Repository licence: none chosen (DESCRIPTION says so). PI decision.
+- Repository licence: MIT (LICENSE.md), added 2026-12-03 at the PI's
+  request. lab-principles names no licence, and MIT matches the other lab
+  repos. It covers this repository's code and text. Downloaded data stay
+  under their sources' terms (Data use and citation, above).
