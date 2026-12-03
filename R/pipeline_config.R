@@ -18,7 +18,12 @@ start_run_log <- function(script_name) {
     message(line)
     invisible(line)
   }
-  log_fn("START ", script_name, " | commit ", git_commit())
+  # The code version is fixed when the run starts. A script that rewrites
+  # tracked files (04 writes config/aois/) would otherwise stamp its own
+  # outputs "-dirty". write_meta() uses this value.
+  version <- git_commit()
+  options(usfsaz.pipeline_version = version)
+  log_fn("START ", script_name, " | commit ", version)
   attr(log_fn, "path") <- path
   log_fn
 }
@@ -94,7 +99,7 @@ write_meta <- function(output_path, input_sources, notes = "", extra = list()) {
     list(
       output_file      = basename(output_path),
       run_datetime_utc = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
-      pipeline_version = git_commit(),
+      pipeline_version = getOption("usfsaz.pipeline_version", git_commit()),
       input_sources    = as.list(input_sources),
       r_session_info   = write_session_info(),
       notes            = notes
