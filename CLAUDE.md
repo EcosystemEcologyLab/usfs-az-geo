@@ -90,6 +90,14 @@ No source registered so far needs credentials.
      from FSGeodata, subset to features intersecting the six forests
      (unclipped, source CRS), written to
      data/extracted/burnseverity/arizona_forests/ (needs the output of 01)
+  4. scripts/04_define_aois.R: builds the focus-site AOIs from
+     config/aois/aoi_definitions.yaml and writes config/aois/<aoi_id>.geojson
+     (EPSG:4326, tracked) with .meta.json. Unresolved AOIs are not built;
+     candidates go to outputs/aois/. ArcGIS REST queries go through
+     fetch_arcgis_layer() in R/fetch_arcgis.R. (Needs the output of 01.)
+  5. scripts/05_map_aois.R: outputs/maps/focus_aois_overview.png and
+     outputs/aois/aoi_areas.csv (needs the outputs of 01 and 04)
+- Recreation sites: select by site_cn. site_id is not unique nationally.
 
 ## Hard rules for this project
 

@@ -1,0 +1,106 @@
+# How each focus-site AOI is built (scripts/04_define_aois.R).
+#
+# PROVISIONAL, pending PI review (prompt logs/prompts/2026-12-03_site_dossiers.md,
+# step 2). Every ID below was copied from a query result on 2026-12-03, not
+# typed from memory. The `review` notes say where a choice was made and what
+# the alternatives are. Change this file, not the script, to change an AOI.
+
+# Recreation-site AOIs: 1 km buffer around each selected site, dissolved.
+# Buffers are computed in the analysis CRS (config/project.yaml).
+recsite_buffer_m: 1000
+# Site types the prompt names ("campgrounds, trailheads, day-use areas").
+recsite_types: [CAMPGROUND, TRAILHEAD, DAY USE AREA]
+# Sites are selected by site_cn, which is unique (31,421 records). site_id is
+# NOT unique nationally (29,301 distinct values). For example, 65051 and 68053
+# each belong to two different sites, 900 to 1,600 km apart. site_id is kept
+# alongside, for readability only.
+
+aois:
+
+  madera_creek:
+    status: provisional
+    method: wbd_huc12
+    huc12: ["150503010601"]
+    review: >-
+      NHDPlus HR has no flowline named "Madera Creek" anywhere in Arizona.
+      The only "Madera" flowline is "Madera Canyon Wash" (GNIS 00037389),
+      which lies wholly within HUC12 150503010601 "Madera Canyon Wash"
+      (8.16 km of 8.2 km). A WBD point query in Madera Canyon (31.7128 N,
+      110.8813 W) returns the same HUC12. Assumed: "Madera Creek" means the
+      Madera Canyon drainage in the Santa Rita Mountains. Confirm.
+    search: {nhd_gnis_name_like: "Madera", gnis_ids_found: ["00037389"]}
+
+  pinery_creek:
+    status: provisional
+    method: wbd_huc12
+    huc12: ["150502010402", "150502010404"]
+    review: >-
+      "Pinery Creek" is a single GNIS feature in Arizona (00009501, 40.4 km,
+      Coronado NF, west Chiricahua Mountains). It runs through two HUC12s:
+      150502010402 "Upper Pinery Creek" (24.2 km of creek) and 150502010404
+      "Lower Pinery Creek" (16.3 km). Both are included, as the prompt says
+      "unit(s) containing". The lower unit reaches beyond the forest; see the
+      area table for the share inside the forest. Alternative: upper unit only.
+    search: {nhd_gnis_name: "Pinery Creek", gnis_ids_found: ["00009501"]}
+
+  cave_creek:
+    status: unresolved
+    method: none
+    review: >-
+      Not built. "Cave Creek" matches 7 GNIS features in Arizona, and 5 of
+      them touch one of the six forests. The PI must choose. The candidates
+      and their HUC12s are written to outputs/aois/cave_creek_candidates.csv
+      by scripts/04_define_aois.R.
+    search: {nhd_gnis_name: "Cave Creek"}
+
+  cochise_stronghold_east:
+    status: provisional
+    method: recsite_buffer
+    site_cn: ["5128.002231", "985672010602", "5404.002231"]
+    site_ids: ["65000", "65059", "65042"]
+    review: >-
+      Coronado NF sites (managing_org 030501) of the listed types on the east
+      side of the Dragoon Mountains: COCHISE STRONGHOLD (campground, 65000),
+      COCHISE STRONGHOLD TH (trailhead, 65059) and COCHISE EQUESTRIAN TH
+      (trailhead, 65042). Excluded because of their type (interpretive
+      sites): COCHISE NATURE TRAIL 65057, COCHISE STRONGHOLD INTERPRETIVE
+      TRAIL 65058, STRONGHOLD ENTRANCE 65051, ROCKFELLOW INTERPRETIVE SITE
+      65052. Distances from the campground: the included trailheads are within
+      1.5 km of each other, and the excluded interpretive sites are 92 m to
+      2.7 km away. HALF MOON RANCH CABIN RENTAL (lookout/cabin, 66056, 2.9 km)
+      is also excluded because of its type.
+
+  cochise_stronghold_west:
+    status: provisional
+    method: recsite_buffer
+    site_cn: ["5405.002231"]
+    site_ids: ["65045"]
+    review: >-
+      Only one site of the listed types is named for the West Stronghold:
+      WEST STRONGHOLD TRAILHEAD (65045). Two other west-side sites of the
+      listed types were NOT used, because nothing in the data ties them to
+      "west stronghold": COUNCIL ROCKS INTERPRETIVE TRAIL (day use area,
+      65004; 3.9 km from the trailhead) and SLAVIN TRAILHEAD (65055; 6.2 km).
+      The west trailhead is 3.0 km from the east campground, so the east and
+      west AOIs do not overlap.
+      Add them here if the PI wants a wider West Stronghold AOI.
+
+  riggs_lake:
+    status: provisional
+    method: recsite_buffer
+    site_cn: ["5013.002231"]
+    site_ids: ["05169"]
+    review: >-
+      RIGGS FLAT (campground, 05169), Coronado NF, Pinaleno Mountains. The
+      Arizona "Riggs" sites also include RIGGS LAKE (boating site, 68053) and
+      RIGGS FLAT (fishing site, 05167). They are 228 m and 181 m from the
+      campground, but neither is a listed type, so they are excluded.
+      Including them would barely change the AOI.
+
+  pusch_ridge:
+    status: provisional
+    method: wilderness
+    wildernessid: "10566010343"
+    review: >-
+      Pusch Ridge Wilderness (WID 477, GIS_ACRES 56,973). The FS
+      BOUNDARYSTATUS is "Provisional, Subject to Change".
