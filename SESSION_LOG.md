@@ -11,6 +11,44 @@ Write entries as work completes, then commit and push before the session ends
 or hands back. An entry that lives only in the working tree, or only locally,
 is treated as lost.
 
+## 2026-12-03 23:44 UTC — PI decisions applied: AOIs rebuilt, registry `usable`, provenance fix
+
+The PI's decisions are saved verbatim in
+logs/prompts/2026-12-03_site_dossiers.md and recorded per AOI in
+config/aois/aoi_definitions.yaml (all seven now status "approved").
+
+| aoi_id | source features | area km2 | in forest |
+|---|---|---:|---:|
+| madera_creek | HUC12 150503010601 Madera Canyon Wash | 60.42 | 76.5% |
+| pinery_creek | HUC12 150502010402 Upper Pinery Creek (upper only) | 61.83 | 72.4% |
+| cave_creek | HUC12 150400060202 Cave Creek (GNIS 00002586, Chiricahua Mountains) | 145.44 | 83.3% |
+| cochise_stronghold_east | rec sites 65000, 65059, 65042; 1 km buffer | 5.90 | 100% |
+| cochise_stronghold_west | rec sites 65045 + 65004 Council Rocks; 1 km buffer, two parts | 6.28 | 100% |
+| riggs_lake | rec sites 05169 + 68053 (boating) + 05167 (fishing); 1 km buffer | 3.60 | 100% |
+| pusch_ridge | Pusch Ridge Wilderness (boundary "Provisional, Subject to Change") | 230.38 | 100% |
+
+- Council Rocks is marked `sensitive_site_cn` because of its rock art.
+  Public outputs give no site-level detail for it (see step 3).
+- Riggs: the boating and fishing site types are allowed for this AOI only,
+  through `extra_types`.
+- Registry: every entry now has `usable` ("yes", "partial" or "no") and
+  usable_notes, separate from `status`. "no": lidar_3dep (PI block) and
+  mtbs_severity_mosaics. "partial": fsgeodata_recreation (MapServer
+  failures; the national zip is used). check_pipeline_config() reports the
+  field.
+- jsonlite is recorded in CLAUDE.md as approved.
+- **Provenance bug fixed (c6943b9).** write_meta() took pipeline_version at
+  write time. Script 04 rewrites tracked files in config/aois/, so its own
+  outputs were stamped "-dirty" even though the run started clean. The
+  version is now fixed at run start by start_run_log(). The AOIs were
+  rebuilt at c6943b9 and committed, and the map and area table were
+  rebuilt at 8451069; all .meta.json files have clean versions. Earlier
+  outputs from scripts 01 to 03 were not affected, because those scripts
+  write no tracked files mid-run.
+- Overview map rebuilt with 7 zoom panels (outputs/maps/focus_aois_overview.png).
+- MTBS mosaics: the GeoServer retest is scheduled for 2026-12-04, per the
+  PI. It is not retested today.
+
 ## 2026-12-03 23:05 UTC — Site dossiers, step 2: provisional AOIs proposed; STOPPED for PI review
 
 **Code (commit 6df4c5d).**
