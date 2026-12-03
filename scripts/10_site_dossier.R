@@ -236,10 +236,12 @@ tryCatch({
   par(fig = c(0.33, 0.66, 0.47, 0.93), new = TRUE, mar = c(1, 1, 3, 1))
   if (!is.null(tci)) {
     r <- terra::rast(tci)
-    # The TCI COG declares 0 as no-data, so deep-shadow pixels with a zero band
-    # read as NA; draw them black (not white). Linear stretch for display only.
-    terra::plotRGB(r, r = 1, g = 2, b = 3, axes = FALSE, mar = c(1, 1, 3, 1), add = FALSE,
-                   stretch = "lin", colNA = "black")
+    # The TCI COG declares 0 as no-data, so a band that is truly 0 (deep shadow,
+    # dark shrubs in the blue band) reads as NA, and plotRGB would paint the
+    # whole pixel as NA. Put those band values back to 0 before drawing.
+    # Linear stretch is for display only.
+    r[is.na(r)] <- 0
+    terra::plotRGB(r, r = 1, g = 2, b = 3, axes = FALSE, mar = c(1, 1, 3, 1), add = FALSE, stretch = "lin")
     plot(sf::st_transform(aoi_g, terra::crs(r)), col = NA, border = "#ffffff", lwd = 2.2, add = TRUE)
     panel_title("Sentinel-2 true colour", sprintf("%s · %s · scene cloud %.1f%% · AOI cloud %.2f%%, snow %.2f%% · stretched",
                                                   attr(tci, "item_id"), substr(attr(tci, "datetime"), 1, 10),
@@ -274,8 +276,8 @@ tryCatch({
     panel_title("Burn severity", "BAER soil burn severity polygons")
   } else {
     plot(aoi_g, col = NA, border = ink, lwd = 2, add = TRUE)
-    text(mean(xl), mean(yl), if (nrow(fires)) "No severity raster or BAER polygons\nfor the fires in this AOI" else
-      "No recorded fires in this AOI", cex = 0.8, col = ink2)
+    msg <- if (nrow(fires)) "No severity raster or BAER polygons for the fires in this AOI" else "No recorded fires in this AOI"
+    legend("top", legend = msg, bty = "o", bg = "#ffffffe6", box.col = NA, cex = 0.7, text.col = ink2)
     panel_title("Burn severity", "RAVG (2012 onward) and BAER (2024 onward) only; MTBS mosaics unavailable")
   }
   box(col = "#d9d9d9"); scalebar(xl, yl)
