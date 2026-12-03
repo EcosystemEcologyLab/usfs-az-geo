@@ -38,3 +38,61 @@ fetch_stac <- function(bbox, datetime, aoi, source = "sentinel2_l2a",
   log("stac: ", length(items$features), " items saved to ", out)
   out
 }
+
+#' Pick the most recent low-cloud Sentinel-2 scene for an AOI from a cached
+#' item collection (fetch_stac()), and save a true-colour window of it.
+#'
+#' Candidates are items whose footprint contains the whole AOI and whose scene
+#' cloud cover is at most `max_scene_cloud`, newest first. For each candidate
+#' the SCL band is read by window, and the share of AOI pixels in
+#' `scl_cloud_classes` is computed. The first candidate at or below
+#' `max_aoi_cloud_pct`, with snow (`scl_snow_classes`) at most `max_aoi_snow_pct`, is used: its TCI (visual) COG is read by window (AOI
+#' bbox plus `pad_m`) and written to
+#' data/extracted/<source>/<aoi>/<item_id>_TCI.tif. Nothing is downloaded whole.
+#' @return path to the TCI window, with attributes item_id, datetime,
+#'   scene_cloud, aoi_cloud_pct and href; or NULL if no candidate qualifies
+fetch_s2_tci_window <- function(aoi_sf, aoi, items_path, max_scene_cloud = 20, max_aoi_cloud_pct = 1,
+                                scl_cloud_classes = c(3, 8, 9, 10), scl_snow_classes = 11,
+                                max_aoi_snow_pct = 100, max_candidates = 12,
+                                pad_m = 500, source = "sentinel2_l2a", log = message) {
+  js <- jsonlite::read_json(items_path, simplifyVector = FALSE)
+  feats <- js$features
+  if (!length(feats)) return(NULL)
+  geoms <- sf::st_read(jsonlite::toJSON(list(type = "FeatureCollection", features = lapply(feats, function(f)
+    list(type = "Feature", properties = list(id = f$id), geometry = f$geometry))), auto_unbox = TRUE, digits = NA),
+    quiet = TRUE)
+  aoi4326 <- sf::st_union(sf::st_transform(sf::st_geometry(aoi_sf), 4326))
+  s2_old <- sf::sf_use_s2(FALSE); on.exit(sf::sf_use_s2(s2_old), add = TRUE)
+  covers <- as.logical(sf::st_contains(geoms, aoi4326, sparse = FALSE)[, 1])
+  meta <- data.frame(
+    i = seq_along(feats), id = vapply(feats, `[[`, "", "id"),
+    datetime = vapply(feats, function(f) f$properties$datetime, ""),
+    cloud = vapply(feats, function(f) as.numeric(f$properties$`eo:cloud_cover` %||% NA), 0),
+    covers = covers
+  )
+  cand <- meta[meta$covers & !is.na(meta$cloud) & meta$cloud <= max_scene_cloud, ]
+  cand <- utils::head(cand[order(cand$datetime, decreasing = TRUE), ], max_candidates)
+  log("s2: ", nrow(meta), " items; ", sum(meta$covers), " cover the whole AOI; trying ", nrow(cand),
+      " (scene cloud <= ", max_scene_cloud, "%)")
+  for (k in seq_len(nrow(cand))) {
+    f <- feats[[cand$i[k]]]
+    scl <- terra::rast(paste0("/vsicurl/", f$assets$scl$href))
+    a <- terra::vect(sf::st_transform(sf::st_as_sf(aoi4326), terra::crs(scl)))
+    v <- terra::values(terra::mask(terra::crop(scl, a), a), mat = FALSE)
+    v <- v[!is.na(v)]
+    pct <- 100 * mean(v %in% scl_cloud_classes)
+    snow <- 100 * mean(v %in% scl_snow_classes)
+    log(sprintf("s2: %s scene cloud %.2f%%, AOI cloud/shadow %.2f%%, AOI snow %.2f%%", f$id, cand$cloud[k], pct, snow))
+    if (pct <= max_aoi_cloud_pct && snow <= max_aoi_snow_pct) {
+      tci <- terra::rast(paste0("/vsicurl/", f$assets$visual$href))
+      e <- terra::ext(terra::project(a, terra::crs(tci))) + pad_m
+      w <- terra::crop(tci, e)
+      out <- file.path(cache_dir(source, aoi, "extracted"), paste0(f$id, "_TCI.tif"))
+      terra::writeRaster(w, out, overwrite = TRUE, datatype = "INT1U")
+      log("s2: wrote true-colour window ", paste(dim(w)[1:2], collapse = "x"), " px -> ", out)
+      return(structure(out, item_id = f$id, datetime = f$properties$datetime, scene_cloud = cand$cloud[k],
+                       aoi_cloud_pct = pct, aoi_snow_pct = snow, href = f$assets$visual$href))
+    }
+  }
+  NULL
+}

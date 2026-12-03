@@ -1,0 +1,41 @@
+# Settings for scripts/10_site_dossier.R. Thresholds live here, not in code.
+
+# Sentinel-2 true colour: search window (fixed dates, so reruns pick the same
+# scene), scene-level cloud filter, and the largest cloud or shadow share
+# allowed inside the AOI. The AOI share is measured from the SCL band
+# (classes 3 cloud shadow, 8 and 9 cloud, 10 thin cirrus).
+s2_window: "2025-12-01/2026-11-30"
+s2_max_scene_cloud: 20
+s2_max_aoi_cloud_pct: 1
+s2_scl_cloud_classes: [3, 8, 9, 10]
+# Snow (SCL class 11) is not cloud, but a snowy scene hides the ground: allow
+# at most this share of AOI pixels as snow.
+s2_scl_snow_classes: [11]
+s2_max_aoi_snow_pct: 1
+s2_max_candidates: 12
+
+# Padding around the AOI for windowed raster reads and map extents (metres).
+pad_m: 500
+
+# RAVG severity product for maps: cbi4 (4-class composite burn index).
+ravg_product: cbi4
+# CBI-4 classes from RAVG_Metadata_National_Mosiac_CBI4.xml (2026-12-03).
+ravg_classes:
+  "1": Unchanged (0 <= CBI < 0.1)
+  "2": Low (0.1 <= CBI < 1.25)
+  "3": Moderate (1.25 <= CBI < 2.25)
+  "4": High (2.25 <= CBI <= 3.0)
+  "9": Unmappable
+# One-hue ordinal ramp for classes 1 to 4 (dataviz validator, light surface:
+# all ordinal checks pass), and grey for 9.
+ravg_colours: {"1": "#eba273", "2": "#d9733a", "3": "#b24a16", "4": "#6b2405", "9": "#bdbdbd"}
+
+# RAP cover groups shown (the prompt's list), in fixed series order, with the
+# validated categorical palette (dataviz default slots 1 to 5).
+rap_groups:
+  TRE: Tree
+  SHR: Shrub
+  PFG: Perennial forbs and grasses
+  AFG: Annual forbs and grasses
+  BGR: Bare ground
+rap_colours: {TRE: "#257de0", SHR: "#f47230", PFG: "#00b894", AFG: "#f2a600", BGR: "#ee7fac"}
