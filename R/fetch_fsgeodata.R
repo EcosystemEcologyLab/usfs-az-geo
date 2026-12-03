@@ -12,24 +12,30 @@ fetch_fsgeodata <- function(endpoint = "admin_forest_gdb", aoi = "national",
   reg <- registry_get("fsgeodata")
   url <- reg$endpoints[[endpoint]]
   if (is.null(url)) stop("No endpoint '", endpoint, "' for fsgeodata in the registry.", call. = FALSE)
+  download_gdb_zip(url, source = "fsgeodata", aoi = aoi, refresh = refresh, log = log)
+}
 
-  zip_path <- file.path(cache_dir("fsgeodata", aoi, "raw"), basename(url))
+#' Download a zipped file geodatabase to data/raw/<source>/<aoi>/ (skipped if
+#' cached) and unzip it to data/extracted/<source>/<aoi>/. Shared by the
+#' FSGeodata-hosted sources.
+download_gdb_zip <- function(url, source, aoi = "national", refresh = FALSE, log = message) {
+  zip_path <- file.path(cache_dir(source, aoi, "raw"), basename(url))
   downloaded <- FALSE
   if (file.exists(zip_path) && !refresh) {
-    log("fsgeodata: cached, skipping download: ", zip_path)
+    log(source, ": cached, skipping download: ", zip_path)
   } else {
-    log("fsgeodata: downloading ", url)
+    log(source, ": downloading ", url)
     tmp <- paste0(zip_path, ".part")
     httr2::request(url) |>
       httr2::req_retry(max_tries = 3) |>
-      httr2::req_timeout(600) |>
+      httr2::req_timeout(1800) |>
       httr2::req_perform(path = tmp)
     file.rename(tmp, zip_path)
     downloaded <- TRUE
-    log("fsgeodata: saved ", zip_path, " (", file.size(zip_path), " bytes)")
+    log(source, ": saved ", zip_path, " (", file.size(zip_path), " bytes)")
   }
 
-  ex_dir <- cache_dir("fsgeodata", aoi, "extracted")
+  ex_dir <- cache_dir(source, aoi, "extracted")
   gdb_name <- sub("\\.zip$", "", basename(url))
   gdb_path <- file.path(ex_dir, gdb_name)
   if (downloaded || !dir.exists(gdb_path)) {
@@ -39,7 +45,7 @@ fetch_fsgeodata <- function(endpoint = "admin_forest_gdb", aoi = "national",
       stop("Unzipped ", zip_path, " but did not find ", gdb_name, ". Found: ",
            paste(basename(found), collapse = ", "), call. = FALSE)
     }
-    log("fsgeodata: extracted to ", gdb_path)
+    log(source, ": extracted to ", gdb_path)
   }
-  structure(gdb_path, url = url, downloaded = downloaded)
+  structure(gdb_path, url = url, zip_path = zip_path, downloaded = downloaded)
 }

@@ -39,65 +39,101 @@ sources:
       application/zip, 40096757 bytes, Last-Modified 2026-11-30.
 
   lidar_3dep:
-    name: USGS 3DEP LiDAR Point Clouds (AWS Open Data)
-    provider: USGS 3D Elevation Program; AWS bucket managed by Hobu, Inc.
-    landing_page: https://registry.opendata.aws/usgs-lidar/
+    name: USGS 3DEP Lidar Point Cloud (LPC) tiles
+    provider: USGS 3D Elevation Program (TNM Access API; AWS Open Data mirror)
+    landing_page: https://tnmaccess.nationalmap.gov/api/v1/docs
     endpoints:
-      ept_bucket: s3://usgs-lidar-public/
+      # Planned endpoint for a lidR-only fetch_lidar() (PI, 2026-12-03).
+      tnm_products_api: https://tnmaccess.nationalmap.gov/api/v1/products
+      tnm_dataset_tag: Lidar Point Cloud (LPC)
+      # AWS mirror, verified but not planned for use (see notes).
+      aws_registry_page: https://registry.opendata.aws/usgs-lidar/
       ept_bucket_https: https://s3-us-west-2.amazonaws.com/usgs-lidar-public
       ept_stac_catalog: https://usgs-lidar-stac.s3-us-west-2.amazonaws.com/ept/catalog.json
       raw_laz_bucket_requester_pays: s3://usgs-lidar/
     access_method: >-
-      usgs-lidar-public holds Entwine Point Tiles (EPT), public and unsigned,
-      in us-west-2. usgs-lidar holds raw LAZ 1.4 in a Requester Pays bucket in
-      us-west-2, which needs AWS credentials and bills the requester.
-    format: EPT (LAZ-encoded octree); raw LAZ 1.4
+      Planned: GET tnm_products_api with datasets=tnm_dataset_tag and
+      bbox=xmin,ymin,xmax,ymax (EPSG:4326) or polygon, plus offset and max
+      for paging. The response lists one item per LAZ tile, with downloadURL
+      (HTTPS on rockyweb.usgs.gov, no credentials), sizeInBytes,
+      boundingBox, publicationDate and metaUrl (ScienceBase). Tiles are
+      plain LAZ that lidR reads directly. Not planned: the AWS EPT bucket
+      (needs PDAL) and the raw LAZ bucket (Requester Pays).
+    format: LAZ tiles (TNM); EPT and raw LAZ 1.4 (AWS)
     licence: >-
       US Government Public Domain
-      (https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map)
+      (https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map),
+      as stated on the AWS registry page
     resolution: point cloud; density varies by USGS project
     date_range: varies by USGS project
     last_checked: 2026-12-03
     status: verified
-    fetch_status: not implemented; blocked (see notes)
+    fetch_status: >-
+      not implemented; blocked until the external drive is attached (PI,
+      2026-12-03). TNM Access is the planned endpoint.
     notes: >-
-      Endpoints verified: the registry page returned 200, the EPT STAC catalog
-      returned 200 JSON, and an unsigned list request on usgs-lidar-public
-      returned 200. BLOCKER for the "lidR only, LAZ tiles" plan: lidR cannot
-      read EPT without PDAL, and the raw LAZ tiles on AWS are Requester Pays.
-      A free, unsigned LAZ-tile source has not been registered. PI decision
-      2026-12-03: no point clouds until an external drive is added.
+      TNM test 2026-12-03: /api/v1/datasets returned 200 and lists "Lidar
+      Point Cloud (LPC)". A products query for bbox
+      -111.00,31.70,-110.99,31.71 returned 4 LAZ tiles from project
+      AZ_CochiseCounty_2020_B20 (published 2021-07-29), 197.7 to 272.2 MB each
+      and about 957 MB in total for a box roughly 1 km across. A HEAD request
+      on one downloadURL returned 200, application/octet-stream,
+      accept-ranges bytes, and no authentication challenge. No point cloud
+      was downloaded. Disk planning: tiles are about 0.2 to 0.27 GB each, so
+      fetch_lidar() should total sizeInBytes and check it against free space
+      before downloading. AWS tests 2026-12-03: the registry page, the EPT
+      STAC catalog and an unsigned list request on usgs-lidar-public all
+      returned 200.
 
   burnseverity:
-    name: USGS/USFS burn severity portal (MTBS, RAVG, BAER)
-    provider: USGS and USDA Forest Service (portal at burnseverity.cr.usgs.gov)
-    landing_page: https://burnseverity.cr.usgs.gov
+    name: Fire and burn severity datasets on FSGeodata (MTBS, RAVG, BAER)
+    provider: USDA Forest Service EDW, distributing MTBS, RAVG and BAER products
+    landing_page: https://data.fs.usda.gov/geodata/edw/datasets.php
     endpoints:
-      direct_download_page: https://burnseverity.cr.usgs.gov/direct-download
-      baer_data_access_page: https://burnseverity.cr.usgs.gov/baer/data-access
-    access_method: >-
-      Web portal. The direct-download page queues each request and emails a
-      retrieval link ("processed for you within 1 hour"). No unauthenticated
-      programmatic bulk-download API was found on the pages checked.
-    format: varies by product (rasters and perimeters)
-    licence: null
-    resolution: null
-    date_range: null
+      mtbs_burn_area_boundary: https://data.fs.usda.gov/geodata/edw/edw_resources/fc/S_USA.MTBS_BURN_AREA_BOUNDARY.gdb.zip
+      mtbs_fire_occurrence_pt: https://data.fs.usda.gov/geodata/edw/edw_resources/fc/S_USA.MTBS_FIRE_OCCURRENCE_PT.gdb.zip
+      ravg_perimeters: https://data.fs.usda.gov/geodata/edw/edw_resources/fc/S_USA.Fire_RAVG_Perimeters_PostfireVegChg.gdb.zip
+      ravg_perimeters_by_forest: https://data.fs.usda.gov/geodata/edw/edw_resources/fc/S_USA.Fire_RAVG_Perimeters_PostfireVegChg_ByForest.gdb.zip
+      baer_assessment_boundary: https://data.fs.usda.gov/geodata/edw/edw_resources/fc/S_USA.Emer_BAERAssessmentBoundary_EXTERNAL.gdb.zip
+      baer_soil_burn_severity: https://data.fs.usda.gov/geodata/edw/edw_resources/fc/S_USA.Emer_BAERSoilBurnSeverity_EXTERNAL.gdb.zip
+    metadata:
+      mtbs_burn_area_boundary: https://data.fs.usda.gov/geodata/edw/edw_resources/meta/S_USA.MTBS_BURN_AREA_BOUNDARY.xml
+      mtbs_fire_occurrence_pt: https://data.fs.usda.gov/geodata/edw/edw_resources/meta/S_USA.MTBS_FIRE_OCCURRENCE_PT.xml
+      ravg_perimeters: https://data.fs.usda.gov/geodata/edw/edw_resources/meta/S_USA.Fire_RAVG_Perimeters_PostfireVegChg.xml
+      ravg_perimeters_by_forest: https://data.fs.usda.gov/geodata/edw/edw_resources/meta/S_USA.Fire_RAVG_Perimeters_PostfireVegChg_ByForest.xml
+      baer_assessment_boundary: https://data.fs.usda.gov/geodata/edw/edw_resources/meta/S_USA.Emer_BAERAssessmentBoundary_EXTERNAL.xml
+      baer_soil_burn_severity: https://data.fs.usda.gov/geodata/edw/edw_resources/meta/S_USA.Emer_BAERSoilBurnSeverity_EXTERNAL.xml
+    access_method: HTTPS download of zipped national file geodatabases, no authentication
+    format: ESRI file geodatabase (zipped); vector polygons, except fire occurrence (points)
+    licence: >-
+      FGDC metadata accconst "None" for all six. useconst for the MTBS and
+      RAVG datasets: "no restrictions on use, except for reasonable and proper
+      acknowledgement of information sources". BAER useconst: Forest Service
+      no-warranty disclaimer. No named licence.
+    resolution: >-
+      vector. These are perimeters and per-fire attributes (MTBS includes dNBR
+      class thresholds per fire; RAVG includes tree-acre loss summaries). The
+      only classified severity polygons are BAER soil burn severity. MTBS and
+      RAVG severity rasters are NOT in these files.
+    date_range: >-
+      FGDC time-period fields: MTBS 1984-01-01 to 2018-01-01, RAVG 2012-01-01
+      to 2022-01-01, BAER assessment boundary 2024-06-15 to present, BAER soil
+      burn severity 2024-04-01 to present. The dataset page lists refreshes up
+      to Nov 2026, so these fields may be stale. Read the actual range from
+      the data (YEAR, Fire_Year, IG_DATE).
     last_checked: 2026-12-03
     status: verified
-    fetch_status: not implemented; access method needs a PI decision
+    fetch_status: implemented (R/fetch_burnseverity.R)
     notes: >-
-      Landing page returned 200. Candidate programmatic services are linked
-      from the portal itself and were not adopted, pending a decision:
-      https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MTBS_01/MapServer
-      (returned 200 and lists annual Burned Area Boundaries and Fire
-      Occurrence layers through 2026),
-      https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_BurnedAreaEmergencyResponse_01/MapServer,
-      https://edcintl.cr.usgs.gov/mtbs_remote_zip_servlet/ZipServlet.
-      FSGeodata also lists S_USA.MTBS_BURN_AREA_BOUNDARY.gdb.zip,
-      S_USA.Fire_RAVG_Perimeters_PostfireVegChg_ByForest.gdb.zip and
-      S_USA.Emer_BAERAssessmentBoundary_EXTERNAL.gdb.zip under
-      https://data.fs.usda.gov/geodata/edw/edw_resources/fc/.
+      Replaces the burnseverity.cr.usgs.gov portal as the endpoint (PI
+      decision 2026-12-03); the portal queues downloads and sends them by
+      email. HEAD 2026-12-03, zip sizes in bytes: mtbs_burn_area_boundary
+      109983208, mtbs_fire_occurrence_pt 2832321, ravg_perimeters 23878126,
+      ravg_perimeters_by_forest 29832271, baer_assessment_boundary 9223152,
+      baer_soil_burn_severity 134179497. All six metadata XML files returned
+      200. Severity rasters, if needed later, need a separate source; the
+      FSGeodata RAVG raster gateway (/geodata/rastergateway/ravg/) was not
+      checked.
 
   rap:
     name: Rangeland Analysis Platform (RAP) API, v3
