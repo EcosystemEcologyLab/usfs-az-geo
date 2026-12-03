@@ -1,0 +1,10 @@
+{
+  "source": "fsgeodata",
+  "endpoint": "admin_forest_gdb",
+  "url": "https://data.fs.usda.gov/geodata/edw/edw_resources/fc/BdyAdm_LSRS_AdministrativeForest.gdb.zip",
+  "cached_file": "data/raw/fsgeodata/national/BdyAdm_LSRS_AdministrativeForest.gdb.zip",
+  "bytes": 40096757,
+  "md5": "aa71c2a43068313583a0a7e618f4d924",
+  "file_mtime_utc": "2026-12-03T15:50:24Z",
+  "recorded_utc": "2026-12-03T15:55:43Z"
+}

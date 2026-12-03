@@ -6,7 +6,35 @@ task outcomes. It is distinct from the on-disk run log. Prompts and back-and-
 forth are not recorded here, only structured outputs.
 
 Convention (defined in CLAUDE.md): newest entry at the top, reverse
-chronological. Each entry header is `## YYYY-MM-DD HH:MM UTC — short title`.
+chronological. Each entry header is `## 2026-12-03 15:56 UTC — First result: Arizona forest boundaries and map
+
+Ran from a clean tree at commit 96fbde3.
+
+- `scripts/01_fetch_forest_boundaries.R`: downloaded FSGeodata
+  BdyAdm_LSRS_AdministrativeForest.gdb.zip (40,096,757 bytes, md5
+  aa71c2a43068313583a0a7e618f4d924). The tracked manifest is
+  data/snapshots/fsgeodata_admin_forest.json. The source has 112 features.
+  The six Arizona forests were selected by FORESTORGCODE
+  (0301, 0304, 0305, 0307, 0309, 0312) and each matched exactly once. The
+  identifiers in config/forests.yaml were copied from these records. All
+  six geometries are valid, so none were repaired. Reprojected from NAD83
+  (EPSG:4269) to EPSG:26912. Computed area divided by GIS_ACRES is 0.9992 to
+  0.9996 for every forest. Output:
+  data/processed/fsgeodata/arizona_forests/az_national_forests_epsg26912.gpkg
+  with .meta.json.
+- `scripts/02_map_forests.R`: outputs/maps/az_national_forests.png with
+  .meta.json (gitignored; regenerate with the script). No 6-hue categorical
+  palette passed the all-pairs colour-vision check, and on a map any two
+  forests can touch. So the map uses one fill, white 2.2 px dividing lines,
+  and direct labels: bold on each forest's largest part, plain on any other
+  part with at least 15% of the forest's area. The plain labels make the
+  southern Kaibab units identifiable.
+- Flag for the PI: the Coronado administrative boundary reaches about
+  109° W on the map, near the state line. Boundaries are unclipped, and
+  whether to clip them to Arizona is an open decision.
+- Disk: the data store holds  85M. The volume has 71 GiB free (threshold 40).
+
+## YYYY-MM-DD HH:MM UTC — short title`.
 Write entries as work completes, then commit and push before the session ends
 or hands back. An entry that lives only in the working tree, or only locally,
 is treated as lost.
