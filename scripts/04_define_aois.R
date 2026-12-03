@@ -47,7 +47,7 @@ tryCatch({
                  layer_options = "RFC7946=YES")
     area_km2 <- as.numeric(sf::st_area(g)) / 1e6
     write_meta(out, input_sources = c(input_sources, def_path),
-               notes = paste0("Provisional AOI, pending PI review. Method: ", d$method, ". ",
+               notes = paste0("AOI status: ", d$status, ". Method: ", d$method, ". ",
                               gsub("\\s+", " ", d$review)),
                extra = list(crs = "EPSG:4326", aoi_id = id, status = d$status,
                             area_km2_epsg26912 = round(area_km2, 3),
@@ -68,7 +68,7 @@ tryCatch({
     }
     if (d$method == "wbd_huc12") {
       p <- fetch_arcgis_layer("wbd", "mapserver", registry_get("wbd")$endpoints$huc12_layer,
-                              aoi = id, name = "wbd_huc12",
+                              aoi = id, name = paste0("wbd_huc12_", paste(sort(d$huc12), collapse = "_")),
                               where = paste0("huc12 IN ", sql_in(d$huc12)),
                               fields = "huc12,name,areasqkm,loaddate", log = log)
       h <- sf::st_read(p, quiet = TRUE)
@@ -87,8 +87,9 @@ tryCatch({
       if (!setequal(s$site_id, d$site_ids)) {
         stop(id, ": site_cn and site_ids in ", def_path, " disagree: got site_id ", paste(s$site_id, collapse = ","))
       }
-      bad <- s$site_type[!s$site_type %in% defs$recsite_types]
-      if (length(bad)) stop(id, ": site types not in recsite_types: ", paste(bad, collapse = ","))
+      allowed <- c(defs$recsite_types, d$extra_types)
+      bad <- s$site_type[!s$site_type %in% allowed]
+      if (length(bad)) stop(id, ": site types not allowed (recsite_types + extra_types): ", paste(bad, collapse = ","))
       su <- sf::st_transform(s, utm)
       dmax <- max(as.numeric(sf::st_distance(su)))
       log(id, ": sites ", paste(sprintf("%s %s (%s)", s$site_id, s$site_name, s$site_type), collapse = "; "),

@@ -65,3 +65,27 @@ total disk used under USFSAZ_DATA_DIR at the end.
 
 Report back: the dossiers produced, anything that failed, and what you suggest
 next.
+
+---
+
+## PI decisions after step 2 (verbatim)
+
+AOI decisions:
+1. cave_creek: use GNIS 00002586 (Chiricahua Mountains), HUC12 150400060202.
+2. madera_creek: accept HUC12 150503010601 as is.
+3. pinery_creek: upper unit only (150502010402).
+4. cochise_stronghold_west: add COUNCIL ROCKS (65004); not SLAVIN TH. Council
+   Rocks has rock art, so no site-level impact detail in public outputs there.
+5. riggs_lake: add the boating and fishing sites within 230 m of the campground.
+   Keep the interpretive sites out at the east stronghold.
+6. pusch_ridge: accept; note the provisional boundary status in the dossier.
+
+MTBS mosaics: retest the GeoServer once tomorrow. If it still fails, list the
+pre-2012 fires in the seven AOIs that lack severity maps (expect Horseshoe Two,
+2011) and stop; I'll decide whether to request them by email or use another
+source.
+
+jsonlite is approved. Add a "usable" field to registry entries, separate from
+"verified" (endpoint responded).
+
+Rebuild the AOIs, re-run the overview map, then go ahead with step 3.

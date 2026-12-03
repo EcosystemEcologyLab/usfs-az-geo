@@ -10,6 +10,12 @@
 # A source can be verified and still have no automated fetch yet. See
 # fetch_status and notes.
 #
+# usable (PI, 2026-12-03), separate from status:
+#   yes       the project can use it now: programmatic, no credentials, fits the plan
+#   partial   usable with a workaround described in usable_notes
+#   no        not usable now (blocked by a failure, credentials, cost or a PI decision)
+# "verified" means only that the endpoint responded.
+#
 # Fields left as null were not stated by the provider on the pages checked.
 
 sources:
@@ -32,6 +38,9 @@ sources:
     date_range: dynamic dataset; the dataset page gave the date of last refresh as 2026-11-28
     last_checked: 2026-12-03
     status: verified
+    usable: "yes"
+    usable_notes: >-
+      Zip download used by scripts/01.
     fetch_status: implemented (R/fetch_fsgeodata.R)
     notes: >-
       Attribute fields per metadata: ADMINFORESTID, REGION, FORESTNUMBER,
@@ -68,6 +77,9 @@ sources:
     date_range: varies by USGS project
     last_checked: 2026-12-03
     status: verified
+    usable: "no"
+    usable_notes: >-
+      TNM Access lists LAZ tiles over HTTPS (listing usable); downloads are blocked by PI decision until the external drive is attached (allow_point_clouds: false). AWS EPT needs PDAL; the raw LAZ bucket is Requester Pays.
     fetch_status: >-
       not implemented; blocked until the external drive is attached (PI,
       2026-12-03). TNM Access is the planned endpoint.
@@ -128,6 +140,9 @@ sources:
       them in UTC, or they show as the previous day in local time.
     last_checked: 2026-12-03
     status: verified
+    usable: "yes"
+    usable_notes: >-
+      Six FSGeodata zips used by scripts/03.
     fetch_status: >-
       implemented (R/fetch_burnseverity.R, scripts/03_fetch_burnseverity.R);
       all six datasets tested on arizona_forests 2026-12-03 at commit 5abe98b
@@ -161,6 +176,9 @@ sources:
     date_range: 1986 to the previous year (per API docs)
     last_checked: 2026-12-03
     status: verified
+    usable: "yes"
+    usable_notes: >-
+      POST API; licence and citation terms still unchecked.
     fetch_status: implemented (R/fetch_rap.R)
     notes: >-
       Test POST to coverV3 (0.01 degree box near 31.70 N, -111.00 W,
@@ -190,6 +208,9 @@ sources:
     date_range: 2015-06-27 to present
     last_checked: 2026-12-03
     status: verified
+    usable: "yes"
+    usable_notes: >-
+      Earth Search STAC with public COGs; no signing needed.
     fetch_status: implemented (R/fetch_stac.R), search and item cache only
     notes: >-
       Test search (bbox -111.00,31.70,-110.99,31.71; June 2026) returned
@@ -217,6 +238,9 @@ sources:
     date_range: 'service copyrightText: "Data refreshed October, 2026"'
     last_checked: 2026-12-03
     status: verified
+    usable: "yes"
+    usable_notes: >-
+      REST query by HUC12 or bbox, used by scripts/04.
     fetch_status: not implemented
     notes: >-
       Test: a point query at -110.8813, 31.7128 (Madera Canyon) returned
@@ -244,6 +268,9 @@ sources:
     date_range: 'NHDPlus HR copyrightText: "Data refreshed October, 2022"'
     last_checked: 2026-12-03
     status: verified
+    usable: "yes"
+    usable_notes: >-
+      NHDPlus HR REST queries usable. 3DHP not used: EDH coverage over Arizona is unclear and a LIKE query timed out.
     fetch_status: not implemented
     notes: >-
       Tests 2026-12-03, NHDPlus HR layer 3 within an Arizona bbox:
@@ -274,6 +301,9 @@ sources:
     date_range: dynamic; the zip Last-Modified is 2026-11-30
     last_checked: 2026-12-03
     status: verified
+    usable: "yes"
+    usable_notes: >-
+      REST query by wildernessid, used by scripts/04; the 12 MB zip also works.
     fetch_status: not implemented (download_gdb_zip() in R/fetch_fsgeodata.R can fetch it)
     notes: HEAD on the zip and the metadata returned 200. MapServer layer 0 is "National Wilderness Areas", wkid 4269.
 
@@ -304,6 +334,9 @@ sources:
     date_range: dynamic; the zips' Last-Modified is 2026-11-30
     last_checked: 2026-12-03
     status: verified
+    usable: "partial"
+    usable_notes: >-
+      The recreation-site MapServer returns HTTP 400 for LIKE queries and some bboxes; use the national recsite zip (9 MB). Trail MapServer bbox queries work.
     fetch_status: not implemented
     notes: >-
       Recreation site layer 0 ("USFS Recreation Site", points, wkid 4269)
@@ -334,6 +367,9 @@ sources:
     date_range: 'collection extent 2010-01-01 to 2025-12-31'
     last_checked: 2026-12-03
     status: verified
+    usable: "yes"
+    usable_notes: >-
+      Planetary Computer with an anonymous SAS token, windowed COG reads. Licence terms unchecked. The Earth Search alternate is Requester Pays (not usable).
     fetch_status: not implemented
     notes: >-
       Search over bbox -110.90,31.70,-110.85,31.75 returned items dated
@@ -361,6 +397,9 @@ sources:
     date_range: Atlas 14 Volume 1, version 5 (from the point response)
     last_checked: 2026-12-03
     status: verified
+    usable: "yes"
+    usable_notes: >-
+      Point query via cgi_readH5.py (not the documented .pl URL); grids by HTTPS.
     fetch_status: not implemented
     notes: >-
       The URL the PFDS documents give (/cgi-bin/hdsc/new/cgi_readH5.pl)
@@ -388,6 +427,9 @@ sources:
     date_range: 1984 to 2026 per the viewer's layer names
     last_checked: 2026-12-03
     status: failed
+    usable: "no"
+    usable_notes: >-
+      No working access (GeoServer 500, no download link). Retest on 2026-12-04 (PI).
     fetch_status: not implemented; no working access
     notes: >-
       2026-12-03: the MTBS product and direct-download pages have no mosaic
@@ -422,6 +464,9 @@ sources:
     date_range: 2012 to 2025 (the gateway page marks 2025 with an asterisk)
     last_checked: 2026-12-03
     status: verified
+    usable: "yes"
+    usable_notes: >-
+      Windowed /vsicurl/ reads of the yearly national mosaics.
     fetch_status: not implemented
     notes: >-
       HEAD: ravg_2024_ba7.tif 200, 167,259,740 bytes; ravg_2025_ba7_20260126.tif

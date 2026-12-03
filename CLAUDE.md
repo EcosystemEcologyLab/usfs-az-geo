@@ -41,9 +41,11 @@ conservative default.>
   (renv snapshot.type "explicit"). No GitHub-only or Bioconductor packages
   without explicit discussion.
 - Approved direct dependencies (PI, 2026-12-03): terra, sf, lidR, rstac, rapr,
-  yaml, httr2. Also used directly: jsonlite, for .meta.json and API bodies.
-  It is already a dependency of httr2 and rstac, and was flagged to the PI at
-  setup. rgee and Earth Engine are out of scope.
+  yaml, httr2, and jsonlite (approved 2026-12-03, used for .meta.json and API
+  bodies). rgee and Earth Engine are out of scope.
+- Registry entries carry `usable` (yes, partial or no) separately from
+  `status` (verified or failed, which means only that the endpoint
+  responded). PI, 2026-12-03.
 - On macOS, .Rprofile sets `options(pkgType = "binary")` so renv installs CRAN
   binaries. Without it, renv tried to build sf from source, which fails
   because there is no system GDAL.

@@ -162,8 +162,9 @@ check_pipeline_config <- function() {
   reg <- tryCatch(yaml::read_yaml("registry/datasets.yaml")$sources, error = function(e) NULL)
   if (!is.null(reg)) {
     for (s in names(reg)) {
-      msg <- sprintf("registry %-14s status=%s, last_checked=%s, fetch=%s",
-                     s, reg[[s]]$status, reg[[s]]$last_checked, reg[[s]]$fetch_status)
+      msg <- sprintf("registry %-21s status=%s, usable=%s, last_checked=%s, fetch=%s",
+                     s, reg[[s]]$status, reg[[s]]$usable %||% "unset", reg[[s]]$last_checked,
+                     reg[[s]]$fetch_status)
       if (identical(reg[[s]]$status, "verified")) ok(msg) else warning(msg, call. = FALSE)
     }
   }

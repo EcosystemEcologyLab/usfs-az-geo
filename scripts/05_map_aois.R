@@ -74,21 +74,23 @@ tryCatch({
 
   dir.create("outputs/maps", recursive = TRUE, showWarnings = FALSE)
   out_path <- "outputs/maps/focus_aois_overview.png"
-  png(out_path, width = 3600, height = 2200, res = 250)
+  png(out_path, width = 4200, height = 2200, res = 250)
   # Panels are placed with par(fig): sf's plot method does not follow layout().
   par(family = "sans", col.axis = ink2, fg = ink2)
-  zoom_fig <- function(i) {  # 3 columns x 2 rows to the right of the state panel
-    col <- (i - 1) %% 3; row <- (i - 1) %/% 3
-    c(0.42 + col * 0.193, 0.42 + (col + 1) * 0.193, 0.5 - row * 0.5, 1 - row * 0.5)
+  zoom_fig <- function(i) {  # 4 columns x 2 rows to the right of the state panel
+    col <- (i - 1) %% 4; row <- (i - 1) %/% 4
+    w <- (1 - 0.36) / 4
+    c(0.36 + col * w, 0.36 + (col + 1) * w, 0.5 - row * 0.5, 1 - row * 0.5)
   }
 
   # State panel.
-  par(fig = c(0, 0.41, 0, 1), mar = c(2.5, 2.5, 4, 0.5))
+  par(fig = c(0, 0.355, 0, 1), mar = c(2.5, 2.5, 4, 0.5))
   bb <- sf::st_bbox(forests)
   plot(sf::st_geometry(forests), col = fill, border = edge, lwd = 1.5, axes = TRUE,
        graticule = sf::st_crs(4326), cex.axis = 0.6, xlim = bb[c(1, 3)], ylim = bb[c(2, 4)])
-  title(main = "Provisional focus-site AOIs (for PI review)", adj = 0, cex.main = 1.0, col.main = ink, line = 2.4)
-  mtext(sprintf("Filled (A): built AOI. Hollow (C): unresolved Cave Creek candidates, at the stream centroid. %s.",
+  title(main = "Focus-site AOIs (approved by the PI 2026-12-03)", adj = 0, cex.main = 1.0, col.main = ink, line = 2.4)
+  mtext(sprintf("%s %s.", if (is.null(cand_sf)) "Filled (A): AOI, keyed in the list." else
+                  "Filled (A): built AOI. Hollow (C): unresolved candidates, at the stream centroid.",
                 cfg$analysis_crs), side = 3, adj = 0, line = 1.2, cex = 0.55, col = ink2)
   mtext("Forests: FSGeodata administrative boundaries. AOIs: WBD HUC12, FS recreation sites + 1 km, FS wilderness.",
         side = 3, adj = 0, line = 0.4, cex = 0.55, col = ink2)
@@ -134,7 +136,7 @@ tryCatch({
   dev.off()
   log("wrote ", out_path)
   write_meta(out_path, input_sources = c(aoi_files, forests_path, cand_paths[file.exists(cand_paths)]),
-             notes = "State panel with AOI markers (filled) and unresolved candidates (hollow), plus one zoom panel per built AOI. AOIs are provisional.",
+             notes = "State panel with AOI markers (filled) and any unresolved candidates (hollow), plus one zoom panel per built AOI. AOI status is in each AOI .meta.json.",
              extra = list(crs = cfg$analysis_crs, n_features = nrow(aois)))
   log("SUCCESS")
   message(sprintf("Script 05 complete: %d records processed, 0 excluded, %d unknown",
