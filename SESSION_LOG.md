@@ -6,7 +6,65 @@ task outcomes. It is distinct from the on-disk run log. Prompts and back-and-
 forth are not recorded here, only structured outputs.
 
 Convention (defined in CLAUDE.md): newest entry at the top, reverse
-chronological. Each entry header is `## 2026-12-03 15:56 UTC — First result: Arizona forest boundaries and map
+chronological. Each entry header is `## YYYY-MM-DD HH:MM UTC — short title`.
+Write entries as work completes, then commit and push before the session ends
+or hands back. An entry that lives only in the working tree, or only locally,
+is treated as lost.
+
+## 2026-12-03 17:57 UTC — Recovery audit after a dropped session
+
+A read-only audit after the previous session dropped mid-task (broken pipe).
+Nothing in the working tree or the data store was changed. The one exception
+is this log: the previous entry had been inserted inside the preamble's
+header-format sentence, and the preamble has been put back together.
+
+**Git.** Local main and origin/main are both at 6f15c6f; nothing is ahead or
+behind. Three tracked files have uncommitted changes from the dropped session,
+and they are still uncommitted: R/fetch_burnseverity.R, R/fetch_fsgeodata.R and
+registry/datasets.yaml. Nothing is untracked.
+
+**Status of the interrupted tasks.**
+- (a) fetch_burnseverity() from FSGeodata MTBS, RAVG and BAER: partly done,
+  uncommitted. The function is written. It takes a `dataset` argument with no
+  default and handles six datasets. It downloads the national file
+  geodatabase through a new shared helper, download_gdb_zip(), in
+  R/fetch_fsgeodata.R. Features that intersect the AOI are written,
+  unclipped and in the source CRS, to data/extracted/burnseverity/<aoi>/,
+  each with a .meta.json. The registry entry is rewritten with the six zip
+  URLs, the metadata XML URLs, HEAD sizes, use constraints and date ranges.
+  It notes that the MTBS and RAVG severity rasters are not in these files.
+  Only baer_assessment_boundary has been tested, on arizona_forests: 10 of
+  248 features intersect, and 27 source geometries are invalid (kept, not
+  repaired). The .meta.json records pipeline_version 6f15c6f-dirty, and
+  there is no run log for the test. The MTBS download was interrupted. Still
+  to do: the other five datasets, the CLAUDE.md pending item, and a commit.
+- (b) TNM Access API for 3DEP LAZ: the test is done and recorded in the
+  registry (uncommitted). /datasets returned 200 and lists "Lidar Point
+  Cloud (LPC)". A products query for a box about 1 km across returned 4 LAZ
+  tiles from AZ_CochiseCounty_2020_B20, about 957 MB in total. A HEAD
+  request on one downloadURL returned 200 with no authentication challenge.
+  No point clouds were downloaded. tnm_products_api is recorded as the
+  planned endpoint. The CLAUDE.md pending item on lidar is not yet updated.
+- (c) data/snapshots/: 4.0 KB, one 410-byte manifest. This is under the
+  10 MB threshold, so no action is needed.
+- (d) The "Where I departed from what you approved" list from the setup
+  report: not found anywhere in the repo. The setup entry below has a
+  different list, of lab-versus-prompt conflicts the PI approved. If the
+  setup report had a list of departures, it existed only in terminal
+  scrollback and is lost. It would have to be rebuilt by comparing the repo
+  with logs/prompts/2026-12-03_repo_setup.md.
+
+**Leftovers from the interruption.**
+- A partial download in the data store:
+  raw/burnseverity/national/S_USA.MTBS_BURN_AREA_BOUNDARY.gdb.zip.part,
+  101,699,584 of 109,983,208 bytes, last written 17:04 UTC. The cache logic
+  checks only for the final .zip, so the next run overwrites it. Not
+  deleted.
+- Two R temp folders from 16:57 UTC in the macOS temp folder (16 KB in
+  total). No R process is running.
+- No git or renv locks.
+
+## 2026-12-03 15:56 UTC — First result: Arizona forest boundaries and map
 
 Ran from a clean tree at commit 96fbde3.
 
@@ -33,11 +91,6 @@ Ran from a clean tree at commit 96fbde3.
   109° W on the map, near the state line. Boundaries are unclipped, and
   whether to clip them to Arizona is an open decision.
 - Disk: the data store holds  85M. The volume has 71 GiB free (threshold 40).
-
-## YYYY-MM-DD HH:MM UTC — short title`.
-Write entries as work completes, then commit and push before the session ends
-or hands back. An entry that lives only in the working tree, or only locally,
-is treated as lost.
 
 ## 2026-12-03 15:55 UTC — Repository initialized
 
