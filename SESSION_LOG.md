@@ -11,6 +11,50 @@ Write entries as work completes, then commit and push before the session ends
 or hands back. An entry that lives only in the working tree, or only locally,
 is treated as lost.
 
+## 2026-12-03 22:53 UTC — Site dossiers, step 1: eight new registry entries
+
+Each endpoint was tested on 2026-12-03 with HEAD requests, metadata calls or
+small queries. Nothing large was downloaded. The URLs were taken from
+provider pages, service directories or page scripts. Details are in
+registry/datasets.yaml.
+
+| entry | status | planned access |
+|---|---|---|
+| wbd | verified | hydro.nationalmap.gov wbd MapServer, layer 6 (HUC12), REST query |
+| nhdplus_hr | verified | NHDPlus_HR MapServer flowlines (layers 3 and 4); 3DHP recorded, not planned |
+| fsgeodata_wilderness | verified | BdyDesg_LSRS_Wilderness.gdb.zip (12 MB) or EDW_Wilderness_02 |
+| fsgeodata_recreation | verified | EDW recreation site and trail MapServers by AOI query; zips 9 MB (sites) and 120 MB (trails) |
+| naip | verified | Planetary Computer STAC with an anonymous SAS token, windowed COG reads |
+| noaa_atlas14 | verified | PFDS point query cgi_readH5.py; SW grids under /pub/hdsc/data/sw/ |
+| mtbs_severity_mosaics | **failed** | none working |
+| ravg_rasters | verified | yearly BA-7, CC-5 and CBI-4 GeoTIFFs 2012 to 2025, windowed /vsicurl/ reads |
+
+**Failures and surprises.**
+- MTBS thematic severity mosaics: failed. The MTBS pages have no mosaic
+  link; the direct-download tool queues requests and sends them by email.
+  The USGS GeoServer that the burn severity viewer uses (43 layers,
+  mtbs_CONUS_1984 to 2026) returned 500 Proxy Error for WCS
+  DescribeCoverage, WCS GetCoverage and WMS GetMap, and GetCapabilities
+  timed out. A previously known mosaic download path returned 404.
+  Consequence for the dossiers: RAVG mosaics (2012 to 2025) and BAER soil
+  burn severity polygons are the only severity rasters or polygons
+  available. Fires before 2012 will have perimeters but no severity map.
+- NOAA PFDS: the documented .pl point-query URL redirects to a 404. The
+  working .py endpoint was found in the PFDS page's own script.
+- NAIP: the Earth Search NAIP assets are in a Requester Pays bucket, so
+  Planetary Computer is the planned source. Its STAC gives the licence as
+  "proprietary", and the terms are unchecked.
+- The RAVG page names RDW_Wildfire map services, but they returned 403.
+- 3DHP serves Arizona flowlines, but its EDH workunit layer returned 0 over
+  Arizona, so I did not use it.
+
+**Found while testing, relevant to step 2 (no decisions made):**
+- "Madera Creek": NHDPlus HR has no flowline of that name in Arizona. The
+  only match is "Madera Canyon Wash" (GNIS 00037389). The WBD point query
+  in Madera Canyon returned HUC12 150503010601 "Madera Canyon Wash".
+- "Cave Creek": 7 different GNIS features in Arizona (VPUs 1503 to 1507).
+- "Pinery Creek": a single GNIS feature, 00009501 (VPU 1505).
+
 ## 2026-12-03 22:42 UTC — Site dossiers, step 0: open items
 
 Prompt saved verbatim at logs/prompts/2026-12-03_site_dossiers.md.

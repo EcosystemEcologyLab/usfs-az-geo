@@ -195,3 +195,237 @@ sources:
       Test search (bbox -111.00,31.70,-110.99,31.71; June 2026) returned
       items on both APIs, for example S2A_12SVA_20260629_0_L2A on Earth
       Search. Earth Search is the primary because it needs no signing.
+
+  # ── Added 2026-12-03 for the site dossiers (logs/prompts/2026-12-03_site_dossiers.md)
+
+  wbd:
+    name: USGS Watershed Boundary Dataset (WBD), HUC12
+    provider: USGS The National Map (hydro.nationalmap.gov)
+    landing_page: https://hydro.nationalmap.gov/arcgis/rest/services
+    endpoints:
+      mapserver: https://hydro.nationalmap.gov/arcgis/rest/services/wbd/MapServer
+      huc12_layer: 6
+    access_method: >-
+      ArcGIS REST query on layer 6 ("12-digit HU (Subwatershed)") with an
+      AOI geometry or a where clause; f=json or geojson. No authentication.
+      maxRecordCount 2000.
+    format: vector polygons (Esri JSON or GeoJSON from the query endpoint)
+    licence: >-
+      Not stated on the service page (copyrightText "USGS WBD - Watershed
+      Boundary Dataset"). Check the USGS TNM terms before publishing.
+    resolution: vector; HU boundaries at 2 to 16 digits
+    date_range: 'service copyrightText: "Data refreshed October, 2026"'
+    last_checked: 2026-12-03
+    status: verified
+    fetch_status: not implemented
+    notes: >-
+      Test: a point query at -110.8813, 31.7128 (Madera Canyon) returned
+      HUC12 150503010601 "Madera Canyon Wash", 60.47 km2. Fields include
+      huc12, name, areasqkm and loaddate. NHDPlus_HR/MapServer also serves a
+      WBDHU12 layer (12).
+
+  nhdplus_hr:
+    name: USGS NHDPlus High Resolution (and 3DHP, checked)
+    provider: USGS The National Map (hydro.nationalmap.gov)
+    landing_page: https://hydro.nationalmap.gov/arcgis/rest/services
+    endpoints:
+      nhdplus_hr_mapserver: https://hydro.nationalmap.gov/arcgis/rest/services/NHDPlus_HR/MapServer
+      network_flowline_layer: 3
+      nonnetwork_flowline_layer: 4
+      threedhp_mapserver: https://hydro.nationalmap.gov/arcgis/rest/services/3DHP_all/MapServer
+      threedhp_flowline_layer: 50
+    access_method: ArcGIS REST query (where clause on gnis_name, or AOI geometry); no authentication
+    format: vector lines and polygons (Esri JSON or GeoJSON)
+    licence: >-
+      Not stated on the service page (copyrightText "USGS TNM - National
+      Hydrography Dataset Plus High Resolution (NHDPlus HR)"). Check the USGS
+      TNM terms before publishing.
+    resolution: vector, 1:24,000 or better
+    date_range: 'NHDPlus HR copyrightText: "Data refreshed October, 2022"'
+    last_checked: 2026-12-03
+    status: verified
+    fetch_status: not implemented
+    notes: >-
+      Tests 2026-12-03, NHDPlus HR layer 3 within an Arizona bbox:
+      gnis_name 'Pinery Creek' matched one GNIS ID (00009501, VPU 1505).
+      'Cave Creek' matched 7 GNIS IDs (00002584 to 00002587 and 00027376 to
+      00027378, VPUs 1503 to 1507). 'Madera Creek' matched nothing, and LIKE
+      '%Madera%' matched only 'Madera Canyon Wash' (00037389). 3DHP: the
+      flowline layer (50) returns the same Pinery and Cave Creek GNIS IDs in
+      Arizona, but the EDH workunit layer (92) returned a count of 0 over
+      Arizona, so it is unclear whether Arizona's 3DHP is new
+      elevation-derived data. A LIKE query on 3DHP timed out after 90 s.
+      NHDPlus HR is the planned source; 3DHP is recorded but not planned.
+
+  fsgeodata_wilderness:
+    name: FSGeodata National Wilderness Areas
+    provider: USDA Forest Service, Enterprise Data Warehouse (EDW)
+    landing_page: https://data.fs.usda.gov/geodata/edw/datasets.php
+    endpoints:
+      wilderness_gdb: https://data.fs.usda.gov/geodata/edw/edw_resources/fc/BdyDesg_LSRS_Wilderness.gdb.zip
+      wilderness_metadata: https://data.fs.usda.gov/geodata/edw/edw_resources/meta/BdyDesg_LSRS_Wilderness.xml
+      wilderness_mapserver: https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_Wilderness_02/MapServer
+    access_method: HTTPS zip download (no authentication), or a REST query on MapServer layer 0
+    format: ESRI file geodatabase (zipped, 12,084,436 bytes); vector polygons
+    licence: >-
+      FGDC accconst "None"; useconst is a Forest Service no-warranty
+      disclaimer. No named licence.
+    resolution: vector polygons
+    date_range: dynamic; the zip Last-Modified is 2026-11-30
+    last_checked: 2026-12-03
+    status: verified
+    fetch_status: not implemented (download_gdb_zip() in R/fetch_fsgeodata.R can fetch it)
+    notes: HEAD on the zip and the metadata returned 200. MapServer layer 0 is "National Wilderness Areas", wkid 4269.
+
+  fsgeodata_recreation:
+    name: FSGeodata recreation sites and NFS trails
+    provider: USDA Forest Service, Enterprise Data Warehouse (EDW)
+    landing_page: https://data.fs.usda.gov/geodata/edw/datasets.php
+    endpoints:
+      recsite_gdb: https://data.fs.usda.gov/geodata/edw/edw_resources/fc/Rec_Infra_RecSite.gdb.zip
+      recsite_metadata: https://data.fs.usda.gov/geodata/edw/edw_resources/meta/Rec_Infra_RecSite.xml
+      recsite_mapserver: https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecInfraRecreationSites_02/MapServer
+      recarea_activities_gdb: https://data.fs.usda.gov/geodata/edw/edw_resources/fc/Rec_RecArea_Activities_V.gdb.zip
+      trail_gdb: https://data.fs.usda.gov/geodata/edw/edw_resources/fc/Trans_Trail_NFS_Publish.gdb.zip
+      trail_metadata: https://data.fs.usda.gov/geodata/edw/edw_resources/meta/Trans_Trail_NFS_Publish.xml
+      trail_mapserver: https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_TrailNFSPublish_01/MapServer
+    access_method: >-
+      HTTPS zip download, or a REST query by AOI on the MapServers (layer 0
+      in each). The trail zip is 120 MB, so use the MapServer query for AOI
+      subsets.
+    format: >-
+      file geodatabases (zipped): recsite 9,188,614 bytes, recarea activities
+      12,014,020, trails 120,022,137. Points (recreation sites) and lines
+      (trails).
+    licence: >-
+      FGDC accconst "None". useconst: Forest Service no-warranty disclaimers
+      (recsite and trails). No named licence.
+    resolution: vector
+    date_range: dynamic; the zips' Last-Modified is 2026-11-30
+    last_checked: 2026-12-03
+    status: verified
+    fetch_status: not implemented
+    notes: >-
+      Recreation site layer 0 ("USFS Recreation Site", points, wkid 4269)
+      has site_name, site_type, recarea_name, latitude and longitude.
+      Layer 1 holds subsites. Test: a trail query over bbox
+      -110.05,31.85,-109.85,32.05 (Dragoon Mountains) returned a count of 6.
+
+  naip:
+    name: NAIP aerial imagery (STAC, Microsoft Planetary Computer)
+    provider: USDA FSA Aerial Field Photography Office; catalogue by Microsoft Planetary Computer
+    landing_page: https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip
+    endpoints:
+      stac_api: https://planetarycomputer.microsoft.com/api/stac/v1
+      collection: naip
+      sas_token_api: https://planetarycomputer.microsoft.com/api/sas/v1/token/naipeuwest/naip
+      alternate_stac_api: https://earth-search.aws.element84.com/v1
+    access_method: >-
+      STAC search via rstac, then windowed COG reads (GDAL /vsicurl/). The
+      anonymous SAS token (rstac::sign_planetary_computer) needs no account.
+      The Earth Search alternate points to s3://naip-analytic/, which is a
+      Requester Pays bucket, so it is not planned for use.
+    format: Cloud-Optimized GeoTIFF, 4 bands (R, G, B, NIR)
+    licence: >-
+      Collection licence field is "proprietary", with no licence link in the
+      collection. Terms not stated on the pages checked; check USDA FSA
+      terms before publishing.
+    resolution: 0.6 m for Arizona 2025 (item m_3111018_NW_12_060_20250804); varies by year
+    date_range: 'collection extent 2010-01-01 to 2025-12-31'
+    last_checked: 2026-12-03
+    status: verified
+    fetch_status: not implemented
+    notes: >-
+      Search over bbox -110.90,31.70,-110.85,31.75 returned items dated
+      2017-06-11, 2019-06-15/16, 2021-11-28, 2021-12-11, 2023-10-18 and
+      2025-08-04. HEAD on one COG returned 200, both unsigned and with the
+      anonymous SAS token (446,685,244 bytes; read by window only).
+
+  noaa_atlas14:
+    name: NOAA Atlas 14 precipitation frequency estimates (PFDS), Volume 1 Semiarid Southwest
+    provider: NOAA NWS Hydrometeorological Design Studies Center (HDSC)
+    landing_page: https://hdsc.nws.noaa.gov/pfds/
+    endpoints:
+      point_query: https://hdsc.nws.noaa.gov/cgi-bin/new/cgi_readH5.py
+      gis_grids_sw: https://hdsc.nws.noaa.gov/pub/hdsc/data/sw/
+      gis_page: https://hdsc.nws.noaa.gov/pfds/pfds_gis.html
+    access_method: >-
+      Point query: GET point_query with lat, lon, type=pf, data=depth,
+      units=english|metric and series=pds|ams. The response is JavaScript-style
+      text (quantiles, upper, lower arrays), not JSON. GIS grids: zipped
+      files per return period and duration in gis_grids_sw (1,083 zip links
+      found), for example sw100yr24ha.zip (3,639,215 bytes).
+    format: text point estimates with 90% bounds; gridded zips
+    licence: null
+    resolution: point; grids at the Atlas 14 grid resolution (see Atlas 14 Vol 1 documentation)
+    date_range: Atlas 14 Volume 1, version 5 (from the point response)
+    last_checked: 2026-12-03
+    status: verified
+    fetch_status: not implemented
+    notes: >-
+      The URL the PFDS documents give (/cgi-bin/hdsc/new/cgi_readH5.pl)
+      returned 301, and its redirect target returned 404. The working
+      endpoint, cgi_readH5.py under /cgi-bin/new/, was taken from the PFDS
+      page script (code/code_gen_16.js). A test at 31.7128, -110.8813
+      returned region Southwest, volume 1, version 5, with a 10 by 10
+      quantile table. The landing page has a disclaimer; licence and
+      citation wording were not checked.
+
+  mtbs_severity_mosaics:
+    name: MTBS annual thematic burn severity mosaics (CONUS)
+    provider: USGS EROS / USDA Forest Service (burnseverity.cr.usgs.gov)
+    landing_page: https://burnseverity.cr.usgs.gov/products/mtbs
+    endpoints:
+      geoserver_wcs: https://edcintl.cr.usgs.gov/geoserver/wcs
+      geoserver_wms: https://edcintl.cr.usgs.gov/geoserver/wms
+    access_method: >-
+      None working. The burn severity viewer script names layers
+      mtbs:mtbs_CONUS_1984 to mtbs:mtbs_CONUS_2026 (43) on the USGS
+      GeoServer.
+    format: raster (thematic severity classes)
+    licence: null
+    resolution: 30 m (Landsat-based; not confirmed from a response)
+    date_range: 1984 to 2026 per the viewer's layer names
+    last_checked: 2026-12-03
+    status: failed
+    fetch_status: not implemented; no working access
+    notes: >-
+      2026-12-03: the MTBS product and direct-download pages have no mosaic
+      link (the direct-download tool queues requests and sends them by
+      email). WCS GetCapabilities timed out after 120 s with a partial
+      response. DescribeCoverage and a 2 km GetCoverage for
+      mtbs__mtbs_CONUS_2022 returned 500 Proxy Error, twice. A tiny WMS
+      GetMap returned 500. A previously known download path,
+      .../MTBS_Fire/data/composite_data/MTBS_BSmosaics/ on
+      edcintl.cr.usgs.gov, was not found on any current page; tested
+      anyway, it returned 404. Retest later, or ask USGS for the current
+      mosaic source.
+
+  ravg_rasters:
+    name: RAVG national thematic mosaics (BA-7, CC-5, CBI-4)
+    provider: USDA Forest Service GTAC, via the FSGeodata Raster Gateway
+    landing_page: https://data.fs.usda.gov/geodata/rastergateway/ravg/
+    endpoints:
+      gateway_dir: https://data.fs.usda.gov/geodata/rastergateway/ravg/
+      ba7_metadata: https://data.fs.usda.gov/geodata/rastergateway/ravg/RAVG_Metadata_National_Mosiac_BA7.xml
+      cc5_metadata: https://data.fs.usda.gov/geodata/rastergateway/ravg/RAVG_Metadata_National_Mosiac_CC5.xml
+      cbi4_metadata: https://data.fs.usda.gov/geodata/rastergateway/ravg/RAVG_Metadata_National_Mosiac_CBI4.xml
+    access_method: >-
+      One GeoTIFF per year and product, named ravg_<year>_<ba7|cc5|cbi4>.tif
+      in gateway_dir; the 2025 files carry a date suffix, for example
+      ravg_2025_ba7_20260126.tif. Read by window with GDAL /vsicurl/; the
+      server accepts byte ranges. Take the exact file names from the
+      gateway page, because they are not regular.
+    format: GeoTIFF, Byte, palette, 512x512 tiles, PACKBITS compression, no overviews
+    licence: null
+    resolution: 30 m, EPSG:5070 (CONUS Albers); 126,323 x 77,333 pixels (2024 BA-7)
+    date_range: 2012 to 2025 (the gateway page marks 2025 with an asterisk)
+    last_checked: 2026-12-03
+    status: verified
+    fetch_status: not implemented
+    notes: >-
+      HEAD: ravg_2024_ba7.tif 200, 167,259,740 bytes; ravg_2025_ba7_20260126.tif
+      200, 151,155,006 bytes. gdalinfo over /vsicurl/ read the header without
+      downloading the file. The page says the RDW_Wildfire map services also
+      serve RAVG, but https://apps.fs.usda.gov/arcx/rest/services/RDW_Wildfire
+      returned 403.
