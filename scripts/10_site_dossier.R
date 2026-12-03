@@ -253,6 +253,7 @@ tryCatch({
   if (length(sev)) {
     y <- names(sev)[length(sev)]
     sr <- terra::project(terra::rast(sev[[y]]), cfg$analysis_crs, method = "near")
+    sr <- terra::mask(sr, terra::vect(sf::st_as_sf(aoi_g)))  # severity shown inside the AOI only
     v <- terra::values(sr, mat = FALSE)
     cm <- matrix(ifelse(as.character(v) %in% names(sev_cols), sev_cols[as.character(v)], NA_character_),
                  nrow = terra::nrow(sr), byrow = TRUE)
@@ -260,9 +261,9 @@ tryCatch({
     rasterImage(as.raster(cm), e[1], e[3], e[2], e[4], interpolate = FALSE)
     plot(aoi_g, col = NA, border = ink, lwd = 2, add = TRUE)
     lv <- names(sev_cols)[names(sev_cols) %in% unique(as.character(v))]
-    legend("topright", legend = unlist(dcfg$ravg_classes)[lv], fill = sev_cols[lv], border = NA, bty = "n",
-           cex = 0.55, text.col = ink)
-    panel_title("Burn severity", sprintf("RAVG %s %s (%s); outside fire perimeters left blank%s",
+    legend("topright", legend = unlist(dcfg$ravg_classes)[lv], fill = sev_cols[lv], border = NA, bty = "o",
+           bg = "#ffffffe6", box.col = NA, cex = 0.55, text.col = ink)
+    panel_title("Burn severity", sprintf("RAVG %s %s (%s), inside the AOI; outside fire perimeters left blank%s",
                                          toupper(dcfg$ravg_product), y,
                                          paste(unique(fires$fire[fires$source == "RAVG" & fires$year == as.integer(y)]), collapse = ", "),
                                          if (length(sev) > 1) paste0("; other years in the markdown") else ""))

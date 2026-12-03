@@ -99,6 +99,12 @@ No source registered so far needs credentials.
      fetch_arcgis_layer() in R/fetch_arcgis.R. (Needs the output of 01.)
   5. scripts/05_map_aois.R: outputs/maps/focus_aois_overview.png and
      outputs/aois/aoi_areas.csv (needs the outputs of 01 and 04)
+  6. scripts/10_site_dossier.R <aoi_id>: one dossier per approved AOI in
+     outputs/dossiers/<aoi_id>/ (a PNG panel and a markdown page, each with
+     .meta.json; Quarto is not installed). Settings in config/dossier.yaml.
+     Windowed raster reads (Sentinel-2 TCI, RAVG mosaics) and listings only
+     (TNM lidar). An AOI with sensitive_site_cn gets no site markers or names
+     and no burned area within the AOI. (Needs the outputs of 01, 03 and 04.)
 - Recreation sites: select by site_cn. site_id is not unique nationally.
 
 ## Hard rules for this project

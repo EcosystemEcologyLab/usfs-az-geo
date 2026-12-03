@@ -39,18 +39,24 @@ fetch_stac <- function(bbox, datetime, aoi, source = "sentinel2_l2a",
   out
 }
 
-#' Pick the most recent low-cloud Sentinel-2 scene for an AOI from a cached
-#' item collection (fetch_stac()), and save a true-colour window of it.
+#' Pick the most recent low-cloud Sentinel-2 acquisition for an AOI from a
+#' cached item collection (fetch_stac()), and save a true-colour window of it.
 #'
-#' Candidates are items whose footprint contains the whole AOI and whose scene
-#' cloud cover is at most `max_scene_cloud`, newest first. For each candidate
-#' the SCL band is read by window, and the share of AOI pixels in
-#' `scl_cloud_classes` is computed. The first candidate at or below
-#' `max_aoi_cloud_pct`, with snow (`scl_snow_classes`) at most `max_aoi_snow_pct`, is used: its TCI (visual) COG is read by window (AOI
-#' bbox plus `pad_m`) and written to
-#' data/extracted/<source>/<aoi>/<item_id>_TCI.tif. Nothing is downloaded whole.
-#' @return path to the TCI window, with attributes item_id, datetime,
-#'   scene_cloud, aoi_cloud_pct and href; or NULL if no candidate qualifies
+#' Items are grouped by acquisition (satellite and date). A group qualifies if
+#' one item's footprint contains the whole AOI (that item alone is used), or
+#' if the footprints of its items together cover the AOI. That is a same-day
+#' mosaic across adjacent MGRS tiles, needed where an AOI straddles a tile
+#' edge. Groups whose worst scene cloud is above `max_scene_cloud` are
+#' skipped. For each group, newest first, the SCL band is read by window over
+#' the AOI (each AOI part from one item only, so no pixel is counted twice).
+#' The first group with cloud or shadow (`scl_cloud_classes`) at most
+#' `max_aoi_cloud_pct`, and snow (`scl_snow_classes`) at most
+#' `max_aoi_snow_pct`, is used. Its TCI (visual) COGs are read by window (AOI
+#' bbox plus `pad_m`), merged if more than one, and written to
+#' data/extracted/<source>/<aoi>/<id>_TCI.tif. Nothing is downloaded whole.
+#' @return path to the TCI window, with attributes item_id ("+"-joined for a
+#'   mosaic), datetime, scene_cloud, aoi_cloud_pct, aoi_snow_pct and href; or
+#'   NULL if no group qualifies
 fetch_s2_tci_window <- function(aoi_sf, aoi, items_path, max_scene_cloud = 20, max_aoi_cloud_pct = 1,
                                 scl_cloud_classes = c(3, 8, 9, 10), scl_snow_classes = 11,
                                 max_aoi_snow_pct = 100, max_candidates = 12,
@@ -58,40 +64,65 @@ fetch_s2_tci_window <- function(aoi_sf, aoi, items_path, max_scene_cloud = 20, m
   js <- jsonlite::read_json(items_path, simplifyVector = FALSE)
   feats <- js$features
   if (!length(feats)) return(NULL)
-  geoms <- sf::st_read(jsonlite::toJSON(list(type = "FeatureCollection", features = lapply(feats, function(f)
+  geoms <- sf::st_geometry(sf::st_read(jsonlite::toJSON(list(type = "FeatureCollection", features = lapply(feats, function(f)
     list(type = "Feature", properties = list(id = f$id), geometry = f$geometry))), auto_unbox = TRUE, digits = NA),
-    quiet = TRUE)
+    quiet = TRUE))
   aoi4326 <- sf::st_union(sf::st_transform(sf::st_geometry(aoi_sf), 4326))
   s2_old <- sf::sf_use_s2(FALSE); on.exit(sf::sf_use_s2(s2_old), add = TRUE)
-  covers <- as.logical(sf::st_contains(geoms, aoi4326, sparse = FALSE)[, 1])
   meta <- data.frame(
     i = seq_along(feats), id = vapply(feats, `[[`, "", "id"),
     datetime = vapply(feats, function(f) f$properties$datetime, ""),
     cloud = vapply(feats, function(f) as.numeric(f$properties$`eo:cloud_cover` %||% NA), 0),
-    covers = covers
+    covers = as.logical(sf::st_contains(geoms, aoi4326, sparse = FALSE)[, 1]),
+    touches = as.logical(sf::st_intersects(geoms, aoi4326, sparse = FALSE)[, 1])
   )
-  cand <- meta[meta$covers & !is.na(meta$cloud) & meta$cloud <= max_scene_cloud, ]
-  cand <- utils::head(cand[order(cand$datetime, decreasing = TRUE), ], max_candidates)
-  log("s2: ", nrow(meta), " items; ", sum(meta$covers), " cover the whole AOI; trying ", nrow(cand),
-      " (scene cloud <= ", max_scene_cloud, "%)")
-  for (k in seq_len(nrow(cand))) {
-    f <- feats[[cand$i[k]]]
-    scl <- terra::rast(paste0("/vsicurl/", f$assets$scl$href))
-    a <- terra::vect(sf::st_transform(sf::st_as_sf(aoi4326), terra::crs(scl)))
-    v <- terra::values(terra::mask(terra::crop(scl, a), a), mat = FALSE)
-    v <- v[!is.na(v)]
-    pct <- 100 * mean(v %in% scl_cloud_classes)
-    snow <- 100 * mean(v %in% scl_snow_classes)
-    log(sprintf("s2: %s scene cloud %.2f%%, AOI cloud/shadow %.2f%%, AOI snow %.2f%%", f$id, cand$cloud[k], pct, snow))
+  meta$group <- paste(substr(meta$id, 1, 3), substr(meta$datetime, 1, 10))
+  groups <- list()
+  for (g in unique(meta$group[order(meta$datetime, decreasing = TRUE)])) {
+    m <- meta[meta$group == g & meta$touches, ]
+    if (!nrow(m) || anyNA(m$cloud)) next
+    if (any(m$covers)) m <- m[m$covers, ][1, ]
+    else if (!isTRUE(as.logical(sf::st_covers(sf::st_union(geoms[m$i]), aoi4326, sparse = FALSE)[1, 1]))) next
+    if (max(m$cloud) > max_scene_cloud) next
+    groups[[length(groups) + 1]] <- m
+    if (length(groups) >= max_candidates) break
+  }
+  log("s2: ", nrow(meta), " items; ", sum(meta$covers), " cover the whole AOI alone; trying ", length(groups),
+      " acquisition(s) (scene cloud <= ", max_scene_cloud, "%; same-day tile mosaics allowed)")
+  for (m in groups) {
+    ff <- feats[m$i]
+    vals <- c(); done <- NULL
+    for (j in seq_along(ff)) {
+      part <- sf::st_intersection(aoi4326, geoms[m$i[j]])
+      if (!is.null(done)) part <- sf::st_difference(part, done)
+      done <- if (is.null(done)) geoms[m$i[j]] else sf::st_union(done, geoms[m$i[j]])
+      if (!length(part) || all(sf::st_is_empty(part))) next
+      scl <- terra::rast(paste0("/vsicurl/", ff[[j]]$assets$scl$href))
+      a <- terra::vect(sf::st_transform(sf::st_as_sf(part), terra::crs(scl)))
+      v <- terra::values(terra::mask(terra::crop(scl, a), a), mat = FALSE)
+      vals <- c(vals, v[!is.na(v)])
+    }
+    pct <- 100 * mean(vals %in% scl_cloud_classes)
+    snow <- 100 * mean(vals %in% scl_snow_classes)
+    id <- paste(m$id, collapse = "+")
+    log(sprintf("s2: %s scene cloud max %.2f%%, AOI cloud/shadow %.2f%%, AOI snow %.2f%%", id, max(m$cloud), pct, snow))
     if (pct <= max_aoi_cloud_pct && snow <= max_aoi_snow_pct) {
-      tci <- terra::rast(paste0("/vsicurl/", f$assets$visual$href))
-      e <- terra::ext(terra::project(a, terra::crs(tci))) + pad_m
-      w <- terra::crop(tci, e)
-      out <- file.path(cache_dir(source, aoi, "extracted"), paste0(f$id, "_TCI.tif"))
+      tcis <- lapply(ff, function(f) terra::rast(paste0("/vsicurl/", f$assets$visual$href)))
+      crs1 <- terra::crs(tcis[[1]])
+      if (!all(vapply(tcis, function(r) terra::crs(r) == crs1, TRUE))) {
+        stop("Sentinel-2 tiles for ", id, " are in different CRSs; mosaicking them is not supported.", call. = FALSE)
+      }
+      e <- terra::ext(terra::project(terra::vect(sf::st_as_sf(aoi4326)), crs1)) + pad_m
+      ws <- lapply(tcis, function(r) terra::crop(r, terra::intersect(terra::ext(r), e)))
+      w <- if (length(ws) == 1) ws[[1]] else do.call(terra::merge, unname(ws))
+      out <- file.path(cache_dir(source, aoi, "extracted"),
+                       paste0(if (length(ff) == 1) id else paste0(m$group[1] |> gsub(pattern = " ", replacement = "_"),
+                                                                  "_mosaic", length(ff)), "_TCI.tif"))
       terra::writeRaster(w, out, overwrite = TRUE, datatype = "INT1U")
-      log("s2: wrote true-colour window ", paste(dim(w)[1:2], collapse = "x"), " px -> ", out)
-      return(structure(out, item_id = f$id, datetime = f$properties$datetime, scene_cloud = cand$cloud[k],
-                       aoi_cloud_pct = pct, aoi_snow_pct = snow, href = f$assets$visual$href))
+      log("s2: wrote true-colour window ", paste(dim(w)[1:2], collapse = "x"), " px from ", length(ff), " item(s) -> ", out)
+      return(structure(out, item_id = id, datetime = ff[[1]]$properties$datetime, scene_cloud = max(m$cloud),
+                       aoi_cloud_pct = pct, aoi_snow_pct = snow,
+                       href = vapply(ff, function(f) f$assets$visual$href, "")))
     }
   }
   NULL
