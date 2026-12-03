@@ -1,0 +1,19 @@
+Package: usfsazgeo
+Title: Mapping and Analysis of the Arizona National Forests
+Version: 0.0.1
+Authors@R: person("David J. P.", "Moore", role = c("aut", "cre"))
+Description: Data acquisition and analysis pipeline for the six Arizona
+    national forests (Apache-Sitgreaves, Coconino, Coronado, Kaibab, Prescott,
+    Tonto). Not intended for installation as a package; this file declares
+    dependencies for renv.
+License: none chosen yet (private lab repository; see CLAUDE.md)
+Encoding: UTF-8
+Imports:
+    terra,
+    sf,
+    lidR,
+    rstac,
+    rapr,
+    yaml,
+    httr2,
+    jsonlite

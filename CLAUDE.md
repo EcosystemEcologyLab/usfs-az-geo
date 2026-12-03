@@ -1,0 +1,184 @@
+# CLAUDE.md, project rules for usfs-az-geo
+
+## Lab principles source
+
+This project inherits, and does not override, the lab principles at the versions
+recorded here. These files are the governing rules. This CLAUDE.md adds only
+project-specific operational detail and never restates them.
+
+- SCIENCE_PRINCIPLES.md, version 2.0, at commit e5d50956c1fa40d3681e4f518066544404a1a642
+- SCIENCE_PRINCIPLES_PIPELINES.md, version 1.0 (as stated in that file), at the same commit
+  e5d50956c1fa40d3681e4f518066544404a1a642
+- Source: https://github.com/EcosystemEcologyLab/lab-principles (branch main),
+  adopted 2026-12-03 through the initialize-lab-repo skill (v2.0)
+
+Record the commit hash as it was at adoption. A published result must be
+traceable to the exact version of the standards that governed it.
+
+## Project context and stakes
+
+Mapping and analysis of the six Arizona national forests: Apache-Sitgreaves,
+Coconino, Coronado, Kaibab, Prescott and Tonto. The planned focus sites are
+listed in config/aois/README.md. The pipeline fetches public geospatial data
+(forest boundaries, Sentinel-2, RAP, burn severity, and later 3DEP lidar),
+caches it by source and AOI, and produces maps and analyses in a single
+analysis CRS.
+
+<FILL: who uses the outputs, and the cost of an error. State whether a false
+negative or a false positive is the more harmful failure, since that sets the
+conservative default.>
+
+- PI: David J. P. Moore
+- Collaborators: <FILL>
+- Repository: https://github.com/EcosystemEcologyLab/usfs-az-geo (private)
+
+## Language, packages, and environment
+
+- R only in pipeline scripts. No Python or shell in the pipeline itself.
+  (PI decision 2026-12-03: PDAL is skipped, lidar is R only with lidR, so
+  there is no Python exception.)
+- CRAN packages only, declared in DESCRIPTION and locked in renv.lock
+  (renv snapshot.type "explicit"). No GitHub-only or Bioconductor packages
+  without explicit discussion.
+- Approved direct dependencies (PI, 2026-12-03): terra, sf, lidR, rstac, rapr,
+  yaml, httr2. Also used directly: jsonlite, for .meta.json and API bodies.
+  It is already a dependency of httr2 and rstac, and was flagged to the PI at
+  setup. rgee and Earth Engine are out of scope.
+- On macOS, .Rprofile sets `options(pkgType = "binary")` so renv installs CRAN
+  binaries. Without it, renv tried to build sf from source, which fails
+  because there is no system GDAL.
+- Tidyverse style: native pipe (|>), snake_case, no library() calls inside
+  functions.
+
+Environment variables (credentials come from the environment only, never from
+files in the repo):
+
+| Variable | Purpose | Set where |
+|----------|---------|-----------|
+| USFSAZ_DATA_DIR | Absolute path of the external data store that holds raw/, extracted/ and processed/. On setanta: ~/Data/usfs-az-geo (internal disk). Code does not read files through it; check_pipeline_config() uses it to check that the data/ symlinks resolve to it. | .env (gitignored; template in .env.example) |
+
+No source registered so far needs credentials.
+
+## Paths and execution
+
+- Relative paths only. Every script is independently runnable from the project
+  root, for example `Rscript scripts/01_fetch_forest_boundaries.R`.
+- Scripts communicate only through files in the project's data and output
+  directories, never through a shared R session or global state.
+- Every script sources R/pipeline_config.R, starts an on-disk run log in
+  logs/run/, calls check_pipeline_config(), and fails with a clear stop()
+  message if a required input is missing.
+- Data layout: data/raw, data/extracted and data/processed are symlinks into
+  $USFSAZ_DATA_DIR (raw/, extracted/, processed/), so large data lives outside
+  the repo while code keeps relative paths. data/snapshots and data/overrides
+  are real, tracked directories in the repo. A new machine needs the three
+  symlinks and a .env.
+- Caching: fetch functions in R/fetch_<source>.R write to
+  data/raw/<source>/<aoi_id>/ and skip the fetch if the cached file exists.
+  `national` and `arizona_forests` are reserved aoi_ids.
+- Fetch code reads every endpoint from registry/datasets.yaml and never
+  hardcodes a URL. registry_get() refuses a source whose status is not
+  "verified".
+- Analysis CRS: NAD83 / UTM zone 12N, EPSG:26912 (config/project.yaml).
+- Scripts, in run order:
+  1. scripts/01_fetch_forest_boundaries.R: FSGeodata boundaries, then the six
+     forests (config/forests.yaml), reprojected to EPSG:26912 and written to
+     data/processed/fsgeodata/arizona_forests/
+  2. scripts/02_map_forests.R: map at outputs/maps/az_national_forests.png
+     (needs the output of 01)
+
+## Hard rules for this project
+
+- Permitted data sources: the sources in registry/datasets.yaml with status
+  "verified". Add a source by testing its endpoint and adding a registry
+  entry first. Never invent a URL.
+- Forbidden data sources: <FILL>. Google Earth Engine is out of scope
+  (PI, 2026-12-03).
+- Tracked directories: R/, scripts/, config/ (forests.yaml, project.yaml,
+  aois/), registry/, data/snapshots/, data/overrides/, logs/prompts/.
+- Gitignored directories: data/raw, data/extracted, data/processed (symlinks
+  to external storage), outputs/ (maps are regenerated from code), figures/,
+  logs/run/, renv/library/.
+- Forest identifiers in config/forests.yaml are copied from the downloaded
+  data. Script 01 stops if the source no longer matches them.
+- No lidar point clouds until the PI adds an external drive. This is enforced
+  by `allow_point_clouds: false` in config/project.yaml.
+- check_pipeline_config() warns when free space on the data volume drops
+  below `min_free_gib` (40 GiB, config/project.yaml). Report the warning to
+  the PI.
+- Commit and push directly to main.
+
+(The universal constraints, no hardcoded paths or credentials, never commit data
+or credentials or large binaries, live in SCIENCE_PRINCIPLES.md and are not
+restated here.)
+
+## Session journal (SESSION_LOG.md)
+
+This project keeps a human-readable session journal at SESSION_LOG.md in the repo
+root. It is the committed, durable record of what each session accomplished, and
+it is distinct from the on-disk run log (see SCIENCE_PRINCIPLES.md for the run
+log).
+
+Convention:
+
+- Every substantive task appends a dated entry, including read-and-report tasks.
+- Entries are in reverse chronological order, newest at the top.
+- Each entry header is `## YYYY-MM-DD HH:MM UTC — <short title>`. Use UTC, and
+  include the time, not just the date, because there are often several sessions
+  in a day.
+- Write the entry as work completes, not only at the very end, so a dropped
+  connection or a usage cap loses at most the last increment.
+- Commit and push the entry before the session ends or hands back. An entry that
+  exists only in the working tree, or only locally, is treated as lost. The
+  committed, pushed SESSION_LOG is the durable channel out of the tool; terminal
+  scrollback is not recoverable.
+- Log Claude's structured outputs (reports, audits, investigation summaries),
+  not the prompts or the back-and-forth.
+
+Prompts that set up or redirect the project are kept verbatim in
+logs/prompts/ (for example logs/prompts/2026-12-03_repo_setup.md).
+
+## Output metadata and reproducibility
+
+Every output carries a companion `<name>.meta.json` written by write_meta() in
+R/pipeline_config.R, with the fields required by
+SCIENCE_PRINCIPLES_PIPELINES.md. Project-specific additions:
+
+- `output_file`, and where relevant `crs` and `n_features`.
+- `source_registry_entry` and `source_last_checked` point back to
+  registry/datasets.yaml.
+- `source_snapshot` points to the tracked manifest in data/snapshots/
+  (URL, bytes, md5 and file time of the cached download). For example,
+  data/snapshots/fsgeodata_admin_forest.json.
+- `pipeline_version` is the short commit hash, suffixed `-dirty` if tracked
+  files had uncommitted changes at run time. Outputs meant for use should be
+  produced from a clean tree.
+
+## Data use and citation
+
+- FSGeodata (USDA Forest Service): no access constraints; Forest Service
+  no-warranty disclaimer (FGDC metadata useconst). No named licence.
+- USGS 3DEP lidar: US Government Public Domain.
+- Sentinel-2 L2A: Copernicus Sentinel data terms (collection licence link in
+  the registry). Read that notice for the required attribution wording
+  before publishing.
+- RAP and burn severity products: <FILL: citation and terms. Neither appeared
+  on the pages checked 2026-12-03.>
+
+## Known pending items
+
+- Project stakes and error asymmetry (Project context): <FILL>.
+- Collaborators and forbidden data sources: <FILL>.
+- Burn severity access method: the portal queues downloads and sends them by
+  email. Choose a programmatic service (candidates are in the registry notes)
+  before implementing fetch_burnseverity().
+- 3DEP lidar: an external drive is needed, and a free LAZ-tile source that
+  lidR can read without PDAL. The AWS EPT bucket needs PDAL, and the raw LAZ
+  bucket is Requester Pays.
+- Whether to clip the Coronado (and any other forest) to the Arizona state
+  line. Administrative boundaries are currently used unclipped.
+- AOI GeoJSON for the seven planned focus sites (config/aois/README.md).
+- Exclusion and unknown logs (SCIENCE_PRINCIPLES_PIPELINES.md) are not yet
+  written, because no script applies QC yet. Add them with the first QC step.
+- RAP and burn severity citation terms.
+- Repository licence: none chosen (DESCRIPTION says so). PI decision.

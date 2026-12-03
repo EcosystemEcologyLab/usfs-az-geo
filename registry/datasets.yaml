@@ -1,0 +1,154 @@
+# Dataset registry for usfs-az-geo.
+#
+# One entry per source. Fetch code in R/ reads endpoints from this file and
+# never hardcodes a URL. Every URL here was copied from the provider's own page
+# or API response on last_checked, then tested. Nothing is inferred.
+#
+# status:
+#   verified  the endpoint(s) responded as expected on last_checked
+#   failed    an endpoint did not respond, or did not return what was expected
+# A source can be verified and still have no automated fetch yet. See
+# fetch_status and notes.
+#
+# Fields left as null were not stated by the provider on the pages checked.
+
+sources:
+
+  fsgeodata:
+    name: FSGeodata Clearinghouse, Administrative Forest Boundaries
+    provider: USDA Forest Service, Enterprise Data Warehouse (EDW)
+    landing_page: https://data.fs.usda.gov/geodata/
+    dataset_page: https://data.fs.usda.gov/geodata/edw/datasets.php
+    endpoints:
+      admin_forest_gdb: https://data.fs.usda.gov/geodata/edw/edw_resources/fc/BdyAdm_LSRS_AdministrativeForest.gdb.zip
+      admin_forest_shp: https://data.fs.usda.gov/geodata/edw/edw_resources/shp/BdyAdm_LSRS_AdministrativeForest.zip
+      admin_forest_metadata: https://data.fs.usda.gov/geodata/edw/edw_resources/meta/BdyAdm_LSRS_AdministrativeForest.xml
+    access_method: HTTPS download of a zipped file geodatabase, no authentication
+    format: ESRI file geodatabase (zipped, about 40 MB) or shapefile (about 93 MB)
+    licence: >-
+      FGDC metadata accconst "None". useconst and distliab give a Forest Service
+      no-warranty disclaimer. No named licence is stated.
+    resolution: vector polygons
+    date_range: dynamic dataset; the dataset page gave the date of last refresh as 2026-11-28
+    last_checked: 2026-12-03
+    status: verified
+    fetch_status: implemented (R/fetch_fsgeodata.R)
+    notes: >-
+      Attribute fields per metadata: ADMINFORESTID, REGION, FORESTNUMBER,
+      FORESTORGCODE, FORESTNAME, GIS_ACRES. HEAD on the gdb zip returned 200,
+      application/zip, 40096757 bytes, Last-Modified 2026-11-30.
+
+  lidar_3dep:
+    name: USGS 3DEP LiDAR Point Clouds (AWS Open Data)
+    provider: USGS 3D Elevation Program; AWS bucket managed by Hobu, Inc.
+    landing_page: https://registry.opendata.aws/usgs-lidar/
+    endpoints:
+      ept_bucket: s3://usgs-lidar-public/
+      ept_bucket_https: https://s3-us-west-2.amazonaws.com/usgs-lidar-public
+      ept_stac_catalog: https://usgs-lidar-stac.s3-us-west-2.amazonaws.com/ept/catalog.json
+      raw_laz_bucket_requester_pays: s3://usgs-lidar/
+    access_method: >-
+      usgs-lidar-public holds Entwine Point Tiles (EPT), public and unsigned,
+      in us-west-2. usgs-lidar holds raw LAZ 1.4 in a Requester Pays bucket in
+      us-west-2, which needs AWS credentials and bills the requester.
+    format: EPT (LAZ-encoded octree); raw LAZ 1.4
+    licence: >-
+      US Government Public Domain
+      (https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map)
+    resolution: point cloud; density varies by USGS project
+    date_range: varies by USGS project
+    last_checked: 2026-12-03
+    status: verified
+    fetch_status: not implemented; blocked (see notes)
+    notes: >-
+      Endpoints verified: the registry page returned 200, the EPT STAC catalog
+      returned 200 JSON, and an unsigned list request on usgs-lidar-public
+      returned 200. BLOCKER for the "lidR only, LAZ tiles" plan: lidR cannot
+      read EPT without PDAL, and the raw LAZ tiles on AWS are Requester Pays.
+      A free, unsigned LAZ-tile source has not been registered. PI decision
+      2026-12-03: no point clouds until an external drive is added.
+
+  burnseverity:
+    name: USGS/USFS burn severity portal (MTBS, RAVG, BAER)
+    provider: USGS and USDA Forest Service (portal at burnseverity.cr.usgs.gov)
+    landing_page: https://burnseverity.cr.usgs.gov
+    endpoints:
+      direct_download_page: https://burnseverity.cr.usgs.gov/direct-download
+      baer_data_access_page: https://burnseverity.cr.usgs.gov/baer/data-access
+    access_method: >-
+      Web portal. The direct-download page queues each request and emails a
+      retrieval link ("processed for you within 1 hour"). No unauthenticated
+      programmatic bulk-download API was found on the pages checked.
+    format: varies by product (rasters and perimeters)
+    licence: null
+    resolution: null
+    date_range: null
+    last_checked: 2026-12-03
+    status: verified
+    fetch_status: not implemented; access method needs a PI decision
+    notes: >-
+      Landing page returned 200. Candidate programmatic services are linked
+      from the portal itself and were not adopted, pending a decision:
+      https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MTBS_01/MapServer
+      (returned 200 and lists annual Burned Area Boundaries and Fire
+      Occurrence layers through 2026),
+      https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_BurnedAreaEmergencyResponse_01/MapServer,
+      https://edcintl.cr.usgs.gov/mtbs_remote_zip_servlet/ZipServlet.
+      FSGeodata also lists S_USA.MTBS_BURN_AREA_BOUNDARY.gdb.zip,
+      S_USA.Fire_RAVG_Perimeters_PostfireVegChg_ByForest.gdb.zip and
+      S_USA.Emer_BAERAssessmentBoundary_EXTERNAL.gdb.zip under
+      https://data.fs.usda.gov/geodata/edw/edw_resources/fc/.
+
+  rap:
+    name: Rangeland Analysis Platform (RAP) API, v3
+    provider: Rangeland Analysis Platform (rangelands.app)
+    landing_page: https://rangelands.app/support/71-api-documentation
+    endpoints:
+      cover: https://us-central1-rap-data-365417.cloudfunctions.net/coverV3
+      cover_meteorology: https://us-central1-rap-data-365417.cloudfunctions.net/coverMeteorologyV3
+      production: https://us-central1-rap-data-365417.cloudfunctions.net/productionV3
+      production_16day: https://us-central1-rap-data-365417.cloudfunctions.net/production16dayV3
+    access_method: >-
+      HTTPS POST of a GeoJSON Feature (EPSG:4326) with properties mask
+      (true/false) and year (optional; all years if omitted). Returns an
+      area-weighted mean time series. No authentication.
+    format: GeoJSON response with tabular time series in properties
+    licence: null
+    resolution: AOI means returned by the API (source raster resolution not stated on the API page)
+    date_range: 1986 to the previous year (per API docs)
+    last_checked: 2026-12-03
+    status: verified
+    fetch_status: implemented (R/fetch_rap.R)
+    notes: >-
+      Test POST to coverV3 (0.01 degree box near 31.70 N, -111.00 W,
+      mask=true, year=2020) returned 200 with one cover row. RAP also
+      publishes the {rapr} R package (on CRAN, in renv.lock) for gridded
+      downloads. No licence or citation terms appeared on the API page;
+      check them before publishing.
+
+  sentinel2_l2a:
+    name: Sentinel-2 Level-2A surface reflectance (STAC)
+    provider: ESA Copernicus; catalogue hosted by Element 84 (Earth Search)
+    landing_page: https://earth-search.aws.element84.com/v1
+    endpoints:
+      stac_api: https://earth-search.aws.element84.com/v1
+      collection: sentinel-2-l2a
+      alternate_stac_api: https://planetarycomputer.microsoft.com/api/stac/v1
+    access_method: >-
+      STAC API search through rstac. Earth Search assets are public COGs on
+      s3 us-west-2 and need no signing. The Planetary Computer alternate needs
+      SAS token signing (rstac::sign_planetary_computer).
+    format: Cloud-Optimized GeoTIFF
+    licence: >-
+      Collection licence field is "proprietary". Its licence link points to the
+      Copernicus Sentinel data legal notice:
+      https://sentinel.esa.int/documents/247904/690755/Sentinel_Data_Legal_Notice
+    resolution: 10, 20 and 60 m depending on band
+    date_range: 2015-06-27 to present
+    last_checked: 2026-12-03
+    status: verified
+    fetch_status: implemented (R/fetch_stac.R), search and item cache only
+    notes: >-
+      Test search (bbox -111.00,31.70,-110.99,31.71; June 2026) returned
+      items on both APIs, for example S2A_12SVA_20260629_0_L2A on Earth
+      Search. Earth Search is the primary because it needs no signing.

@@ -1,0 +1,13 @@
+# Project-wide settings. Thresholds and choices live here, not in code
+# (SCIENCE_PRINCIPLES_PIPELINES.md, configuration and thresholds).
+
+# Analysis CRS: NAD83 / UTM zone 12N. Set by the PI, 2026-12-03.
+analysis_crs: "EPSG:26912"
+
+# Warn when free space on the data volume drops below this many GiB.
+# Set by the PI, 2026-12-03.
+min_free_gib: 40
+
+# PI decision 2026-12-03: no lidar point clouds until an external drive is
+# added. fetch_lidar() refuses to run while this is false.
+allow_point_clouds: false

@@ -1,0 +1,53 @@
+# The six Arizona national forests in scope.
+#
+# Identifiers were copied from the downloaded data, not typed from memory:
+#   source: FSGeodata BdyAdm_LSRS_AdministrativeForest.gdb.zip
+#           (registry/datasets.yaml, fsgeodata$endpoints$admin_forest_gdb)
+#   read:   2026-12-03; dataset page "date of last refresh" 2026-11-28
+#
+# Selection key: forestorgcode (FORESTORGCODE). The pipeline checks that every
+# code matches exactly one feature, and that the FORESTNAME matches the one
+# recorded here.
+#
+# These are administrative forest boundaries. The Coronado's administrative
+# boundary is not clipped to the Arizona state line; whether to clip it is an
+# open decision (see CLAUDE.md, known pending items).
+
+match_field: FORESTORGCODE
+forests:
+  - short_name: apache_sitgreaves
+    forestorgcode: "0301"
+    region: "03"
+    forestnumber: "01"
+    forestname: Apache-Sitgreaves National Forests
+    adminforestid: "{DF9B953C-29FE-4D7E-8891-C38D736F267A}"
+  - short_name: coconino
+    forestorgcode: "0304"
+    region: "03"
+    forestnumber: "04"
+    forestname: Coconino National Forest
+    adminforestid: "{2ED5A41D-9015-471F-94A4-C5403ED11A53}"
+  - short_name: coronado
+    forestorgcode: "0305"
+    region: "03"
+    forestnumber: "05"
+    forestname: Coronado National Forest
+    adminforestid: "{46F8CF88-79FA-4077-86C1-A8DAB09803BF}"
+  - short_name: kaibab
+    forestorgcode: "0307"
+    region: "03"
+    forestnumber: "07"
+    forestname: Kaibab National Forest
+    adminforestid: "{2A4CBFCB-8498-4201-BAC9-3B482C951996}"
+  - short_name: prescott
+    forestorgcode: "0309"
+    region: "03"
+    forestnumber: "09"
+    forestname: Prescott National Forest
+    adminforestid: "{7FCFAA06-CCDA-46C0-B98C-E12BA73F1327}"
+  - short_name: tonto
+    forestorgcode: "0312"
+    region: "03"
+    forestnumber: "12"
+    forestname: Tonto National Forest
+    adminforestid: "{E5EACA7A-7B93-4DBD-AFBC-06BE954A1B85}"
