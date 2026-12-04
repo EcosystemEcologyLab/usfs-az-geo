@@ -1,0 +1,13 @@
+{
+  "output_file": "az_national_forests.png",
+  "run_datetime_utc": "2026-12-03T15:56:28Z",
+  "pipeline_version": "96fbde3",
+  "input_sources": [
+    "data/processed/fsgeodata/arizona_forests/az_national_forests_epsg26912.gpkg",
+    "data/processed/fsgeodata/arizona_forests/az_national_forests_epsg26912.meta.json"
+  ],
+  "r_session_info": "outputs/session_info.txt",
+  "notes": "Single fill for all forests; identity by direct label. Bold label on the largest part of each forest; plain label on any other part >= 15% of its forest area. Coronado shown as its full administrative boundary (not clipped to Arizona).",
+  "crs": "EPSG:26912",
+  "n_features": 6
+}

@@ -1,0 +1,19 @@
+{
+  "output_file": "focus_aois_overview.png",
+  "run_datetime_utc": "2026-12-03T23:43:03Z",
+  "pipeline_version": "8451069",
+  "input_sources": [
+    "config/aois/madera_creek.geojson",
+    "config/aois/pinery_creek.geojson",
+    "config/aois/cave_creek.geojson",
+    "config/aois/cochise_stronghold_east.geojson",
+    "config/aois/cochise_stronghold_west.geojson",
+    "config/aois/riggs_lake.geojson",
+    "config/aois/pusch_ridge.geojson",
+    "data/processed/fsgeodata/arizona_forests/az_national_forests_epsg26912.gpkg"
+  ],
+  "r_session_info": "outputs/session_info.txt",
+  "notes": "State panel with AOI markers (filled) and any unresolved candidates (hollow), plus one zoom panel per built AOI. AOI status is in each AOI .meta.json.",
+  "crs": "EPSG:26912",
+  "n_features": 7
+}

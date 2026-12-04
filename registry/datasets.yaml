@@ -202,8 +202,14 @@ sources:
     format: Cloud-Optimized GeoTIFF
     licence: >-
       Collection licence field is "proprietary". Its licence link points to the
-      Copernicus Sentinel data legal notice:
+      Copernicus Sentinel data legal notice, at
       https://sentinel.esa.int/documents/247904/690755/Sentinel_Data_Legal_Notice
+      (host did not resolve 2026-12-04); the same notice was read at
+      https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice
+      on 2026-12-04. Required notice: 'Copernicus Sentinel data [Year]', or,
+      where the data have been adapted or modified (cropped, stretched,
+      mosaicked, as in the dossiers), 'Contains modified Copernicus Sentinel
+      data [Year]'.
     resolution: 10, 20 and 60 m depending on band
     date_range: 2015-06-27 to present
     last_checked: 2026-12-03

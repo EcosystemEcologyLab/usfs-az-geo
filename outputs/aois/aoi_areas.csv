@@ -1,0 +1,8 @@
+"aoi_id","status","method","area_km2","area_in_forest_km2","pct_in_forest","forest","source_features"
+"madera_creek","approved","wbd_huc12",60.42,46.2,76.5,"coronado","150503010601 Madera Canyon Wash"
+"pinery_creek","approved","wbd_huc12",61.83,44.78,72.4,"coronado","150502010402 Upper Pinery Creek"
+"cave_creek","approved","wbd_huc12",145.44,121.17,83.3,"coronado","150400060202 Cave Creek"
+"cochise_stronghold_east","approved","recsite_buffer",5.9,5.9,100,"coronado","65000 (site_cn 5128.002231) COCHISE STRONGHOLD (CAMPGROUND);65042 (site_cn 5404.002231) COCHISE EQUESTRIAN TH (TRAILHEAD);65059 (site_cn 985672010602) COCHISE STRONGHOLD TH (TRAILHEAD)"
+"cochise_stronghold_west","approved","recsite_buffer",6.28,6.28,100,"coronado","65045 (site_cn 5405.002231) WEST STRONGHOLD TRAILHEAD (TRAILHEAD);65004 (site_cn 5143.002231) COUNCIL ROCKS INTERPRETIVE TRAIL (DAY USE AREA)"
+"riggs_lake","approved","recsite_buffer",3.6,3.6,100,"coronado","68053 (site_cn 987215010602) RIGGS LAKE (BOATING SITE);05169 (site_cn 5013.002231) RIGGS FLAT (CAMPGROUND);05167 (site_cn 5098.002231) RIGGS FLAT (FISHING SITE)"
+"pusch_ridge","approved","wilderness",230.38,230.37,100,"coronado","10566010343 Pusch Ridge Wilderness"
