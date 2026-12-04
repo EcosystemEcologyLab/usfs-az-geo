@@ -1,0 +1,27 @@
+{
+  "output_file": "riggs_lake_dossier_panel.png",
+  "run_datetime_utc": "2026-12-04T00:44:53Z",
+  "pipeline_version": "427ecf7",
+  "input_sources": [
+    "config/aois/riggs_lake.geojson",
+    "data/processed/fsgeodata/arizona_forests/az_national_forests_epsg26912.gpkg",
+    "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_TrailNFSPublish_01/MapServer",
+    "data/extracted/burnseverity/arizona_forests/mtbs_burn_area_boundary.gpkg",
+    "data/extracted/burnseverity/arizona_forests/ravg_perimeters.gpkg",
+    "data/extracted/burnseverity/arizona_forests/baer_assessment_boundary.gpkg",
+    "data/extracted/burnseverity/arizona_forests/baer_soil_burn_severity.gpkg",
+    "https://data.fs.usda.gov/geodata/rastergateway/ravg/ravg_2017_cbi4.tif",
+    "https://us-central1-rap-data-365417.cloudfunctions.net/coverV3",
+    "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/12/S/WB/2026/11/S2A_12SWB_20261126_0_L2A/TCI.tif",
+    "https://tnmaccess.nationalmap.gov/api/v1/products"
+  ],
+  "r_session_info": "outputs/session_info.txt",
+  "notes": "Site dossier for AOI 'riggs_lake'. Fire records intersect the AOI (planar GEOS, EPSG:26912). Rasters are read by window only. Lidar is listed only.",
+  "aoi_id": "riggs_lake",
+  "crs": "EPSG:26912",
+  "n_fire_records": 4,
+  "n_lidar_tiles": 26,
+  "lidar_total_GB": 8.52,
+  "s2_item": "S2A_12SWB_20261126_0_L2A",
+  "source_registry_entries": ["burnseverity", "ravg_rasters", "rap", "sentinel2_l2a", "lidar_3dep", "fsgeodata_recreation", "fsgeodata"]
+}
