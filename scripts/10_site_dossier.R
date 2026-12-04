@@ -336,9 +336,9 @@ tryCatch({
            "Data gaps:", paste0("  - ", gaps))
   wrapped <- unlist(lapply(txt, function(s) strwrap(s, width = 92, exdent = 4)))
   text(0, 1, paste(wrapped, collapse = "\n"), adj = c(0, 1), cex = 0.56, col = ink, family = "sans")
-  # Source credit along the bottom edge of the page.
-  par(fig = c(0, 1, 0, 1), new = TRUE, mar = c(0, 0, 0, 0)); plot.new()
-  text(0.995, 0.004, credit, adj = c(1, 0), cex = 0.5, col = ink2)
+  # Source credit at the top right of the header band (empty there).
+  par(fig = c(0, 1, 0.93, 1), new = TRUE, mar = c(0, 1, 0, 1)); plot.new()
+  text(1, 0.62, paste(strwrap(credit, 110), collapse = "\n"), adj = c(1, 0.5), cex = 0.5, col = ink2)
   dev.off()
   log("wrote ", png_path)
 
