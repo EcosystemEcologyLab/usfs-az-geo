@@ -11,6 +11,70 @@ Write entries as work completes, then commit and push before the session ends
 or hands back. An entry that lives only in the working tree, or only locally,
 is treated as lost.
 
+## 2026-12-04 00:05 UTC — Site dossiers, step 3: seven dossiers produced
+
+**Code.**
+- scripts/10_site_dossier.R <aoi_id>, with settings in config/dossier.yaml.
+- New fetch helpers: fetch_lidar_listing() (TNM Access, listing only),
+  fetch_ravg_window() (R/fetch_ravg.R) and fetch_s2_tci_window()
+  (R/fetch_stac.R). All endpoints come from the registry.
+- Quarto is not installed, so each dossier is a PNG panel plus a markdown
+  page, the prompt's fallback.
+
+**Outputs.** In outputs/dossiers/<aoi_id>/ (gitignored): <aoi_id>_dossier_panel.png
+and <aoi_id>_dossier.md, each with a .meta.json, for all seven AOIs. They
+were produced from a clean tree at 9e1bcca; all 14 .meta.json files carry
+9e1bcca. Run logs: logs/run/10_site_dossier_<aoi_id>_*.log.
+
+| aoi_id | fires (MTBS / RAVG / BAER) | severity map | Sentinel-2 scene | lidar listed |
+|---|---|---|---|---|
+| madera_creek | Florida 2005 | none | S2A 2026-11-26, 12SVA+12SWA same-day mosaic | 119 tiles, 29.4 GB, 4 projects |
+| pinery_creek | Horseshoe 2 2011; Pinery 2018 | none | S2B 12SXA 2026-11-26 | 108 tiles, 26.1 GB, 2 projects |
+| cave_creek | Rattlesnake 1994; Horseshoe 2010; Horseshoe 2 2011 | none | S2B 12SXA 2026-11-26 | 119 tiles, 12.4 GB, 2 projects |
+| cochise_stronghold_east | none | n/a | S2A 12SWA 2026-11-26 | 14 tiles, 3.8 GB, 1 project |
+| cochise_stronghold_west | Knob Hill 2018 (burned area withheld) | none | S2A 12SWA 2026-11-26 | 18 tiles, 3.6 GB, 2 projects |
+| riggs_lake | Clark Peak 1996; Nutall Complex 2004; Frye 2017 (MTBS and RAVG) | RAVG CBI-4 2017 (Frye) | S2A 12SWB 2026-11-26 | 26 tiles, 8.5 GB, 3 projects |
+| pusch_ridge | Research Well 1987; Buster 1990; State Park 1992; Shovel 1995; Aspen 2003; Bighorn 2020 (MTBS and RAVG) | RAVG CBI-4 2020 (Bighorn) | S2A 12SWA 2026-11-26 | 579 tiles, 74.9 GB, 4 projects |
+
+No BAER assessment or soil burn severity polygon falls in any AOI (BAER
+covers 2024 onward). Every Sentinel-2 scene has 0.00% cloud, shadow and snow
+inside the AOI (SCL). The lidar counts are tiles whose bounding box
+intersects the AOI, so they overstate the tiles strictly inside it; nothing
+was downloaded. The RAP v3 cover series runs 1986 to 2025 for every AOI.
+
+**Fires without a severity map** (MTBS mosaics failed; RAVG covers only
+fires it assessed from 2012 on). Pre-2012: Florida 2005 (madera);
+Horseshoe 2 2011 (pinery, cave); Rattlesnake 1994 and Horseshoe 2010 (cave);
+Clark Peak 1996 and Nutall Complex 2004 (riggs); Research Well 1987, Buster
+1990, State Park 1992, Shovel 1995 and Aspen 2003 (pusch). Also without
+severity, though from 2012 or later: Pinery 2018 (pinery) and Knob Hill 2018
+(cochise_stronghold_west), which RAVG did not assess.
+
+**Sensitive site.** cochise_stronghold_west: no site marker or name for
+Council Rocks, and the fire table has no burned area within the AOI. Fires
+are listed for the AOI as a whole. The pusch_ridge dossier notes the
+"Provisional, Subject to Change" boundary.
+
+**Bugs found and fixed while building this (all before the final run):**
+- terra writes INT1U rasters with 255 as no-data by default. That turned
+  saturated (255) Sentinel-2 pixels into NA: white specks, then cyan specks.
+  The window is now written with NAflag 0, as in the source COG (9e1bcca).
+- The PNG and the markdown shared one .meta.json stem, so one overwrote the
+  other. The panel is renamed *_dossier_panel.png (f3543d0).
+- The Madera AOI straddles two Sentinel-2 tiles, and no single scene
+  covered it. Same-day mosaics across tiles are now allowed (237a4e4).
+- A probe's Sentinel-2 search cache was keyed only by dates, not bbox. It
+  was deleted before the runs. The cache name still does not include the
+  bbox: an open issue if an AOI changes.
+
+**Disk.** The data store is 1.1 GiB (raw 388 MB, extracted 760 MB, processed
+1.3 MB). This session's additions: Sentinel-2 windows 48 MB, STAC item
+caches 22 MB, lidar listings 5.5 MB, RAP 0.2 MB, RAVG windows 72 KB. The
+volume has 70 GiB free.
+
+**MTBS mosaics.** The GeoServer retest is due on 2026-12-04, per the PI. It
+has not been rerun in this session: it is still 2026-12-03 in Arizona.
+
 ## 2026-12-03 23:44 UTC — PI decisions applied: AOIs rebuilt, registry `usable`, provenance fix
 
 The PI's decisions are saved verbatim in
