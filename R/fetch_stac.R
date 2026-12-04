@@ -118,7 +118,8 @@ fetch_s2_tci_window <- function(aoi_sf, aoi, items_path, max_scene_cloud = 20, m
       out <- file.path(cache_dir(source, aoi, "extracted"),
                        paste0(if (length(ff) == 1) id else paste0(m$group[1] |> gsub(pattern = " ", replacement = "_"),
                                                                   "_mosaic", length(ff)), "_TCI.tif"))
-      terra::writeRaster(w, out, overwrite = TRUE, datatype = "INT1U")
+      # NAflag 0 as in the source COG; terra's INT1U default (255) would turn saturated pixels into NA.
+      terra::writeRaster(w, out, overwrite = TRUE, datatype = "INT1U", NAflag = 0)
       log("s2: wrote true-colour window ", paste(dim(w)[1:2], collapse = "x"), " px from ", length(ff), " item(s) -> ", out)
       return(structure(out, item_id = id, datetime = ff[[1]]$properties$datetime, scene_cloud = max(m$cloud),
                        aoi_cloud_pct = pct, aoi_snow_pct = snow,
