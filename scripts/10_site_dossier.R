@@ -192,6 +192,29 @@ tryCatch({
   gaps <- c(gaps, "RAP is a modelled rangeland product (30 m); the cover values are model estimates and have not been validated here, especially for tree cover in forest.",
             "RAP licence and citation terms are not yet recorded in the registry.")
 
+  # ── Data sources and attribution (PI, 2026-12-04) ────────────────────────
+  # Every committed dossier names its sources. Sentinel-2 wording follows the
+  # Copernicus legal notice (registry sentinel2_l2a$licence); the imagery is
+  # cropped, mosaicked and stretched, so it is "modified".
+  none <- function(src) if (any(fires$source == src)) "" else " Searched; no records in this AOI."
+  attrib <- c(
+    if (!is.null(tci)) sprintf("Sentinel-2: Contains modified Copernicus Sentinel data %s (Level-2A scene %s, via Earth Search, Element 84).",
+                               substr(attr(tci, "datetime"), 1, 4), attr(tci, "item_id")),
+    "RAP: Rangeland Analysis Platform v3 vegetation cover (rangelands.app). Citation and licence terms are not yet recorded in the registry.",
+    paste0("MTBS: Monitoring Trends in Burn Severity burned area boundaries (USGS and USDA Forest Service), via USDA Forest Service FSGeodata; use constraint: acknowledge the information source.", none("MTBS")),
+    paste0("RAVG: USDA Forest Service Rapid Assessment of Vegetation Condition after Wildfire (GTAC); perimeters via FSGeodata",
+           if (length(sev)) paste0(", CBI-4 national mosaic(s) ", paste(names(sev), collapse = ", "), " via the FSGeodata Raster Gateway") else "", ".", none("RAVG")),
+    paste0("BAER: USDA Forest Service Burned Area Emergency Response assessment boundaries and soil burn severity, via FSGeodata.", none("BAER")),
+    "USGS: 3D Elevation Program (3DEP) lidar tile listing, via The National Map (TNM Access API).",
+    if (identical(d$method, "wbd_huc12")) "USGS: Watershed Boundary Dataset (WBD) HUC12 unit defining the AOI, via The National Map.",
+    "USDA Forest Service (FSGeodata / EDW): administrative forest boundaries and National Forest System trails.",
+    if (identical(d$method, "recsite_buffer")) "USDA Forest Service: recreation sites (Rec_Infra_RecSite) defining the AOI.",
+    if (identical(d$method, "wilderness")) "USDA Forest Service: National Wilderness Areas boundary defining the AOI."
+  )
+  credit <- paste0(if (!is.null(tci)) paste0("Contains modified Copernicus Sentinel data ", substr(attr(tci, "datetime"), 1, 4), ". ") else "",
+                   "Also: RAP v3; MTBS; RAVG (USDA FS); BAER (USDA FS); USGS 3DEP/TNM",
+                   if (identical(d$method, "wbd_huc12")) ", WBD" else "", "; USDA Forest Service FSGeodata. Full attribution in the markdown page.")
+
   # ── PNG panel ────────────────────────────────────────────────────────────
   out_dir <- file.path("outputs/dossiers", aoi_id)
   dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
@@ -313,6 +336,9 @@ tryCatch({
            "Data gaps:", paste0("  - ", gaps))
   wrapped <- unlist(lapply(txt, function(s) strwrap(s, width = 92, exdent = 4)))
   text(0, 1, paste(wrapped, collapse = "\n"), adj = c(0, 1), cex = 0.56, col = ink, family = "sans")
+  # Source credit along the bottom edge of the page.
+  par(fig = c(0, 1, 0, 1), new = TRUE, mar = c(0, 0, 0, 0)); plot.new()
+  text(0.995, 0.004, credit, adj = c(1, 0), cex = 0.5, col = ink2)
   dev.off()
   log("wrote ", png_path)
 
@@ -336,7 +362,8 @@ tryCatch({
           "## Vegetation cover (RAP v3, AOI mean, %)", "",
           md_table(cbind(year = rap$year, round(rap[groups], 1))[rap$year %in% c(min(rap$year), seq(1990, 2025, 5), max(rap$year)), ]),
           "", "_Every fifth year shown; the full series is in the cached RAP response and plotted in the panel._", "",
-          "## Data gaps and caveats", "", paste0("- ", gaps), "")
+          "## Data gaps and caveats", "", paste0("- ", gaps), "",
+          "## Data sources and attribution", "", paste0("- ", attrib), "")
   if (length(sev) > 1) md <- c(md, "## Other severity years", "", paste0("- RAVG ", names(sev), ": ", unlist(sev)), "")
   writeLines(md, md_path)
   log("wrote ", md_path)
