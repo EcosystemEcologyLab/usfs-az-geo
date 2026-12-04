@@ -74,7 +74,7 @@ No source registered so far needs credentials.
   $USFSAZ_DATA_DIR (raw/, extracted/, processed/), so large data lives outside
   the repo while code keeps relative paths. data/snapshots and data/overrides
   are real, tracked directories in the repo. A new machine needs the three
-  symlinks and a .env.
+  symlinks, a .env, and `git config core.hooksPath .githooks`.
 - Caching: fetch functions in R/fetch_<source>.R write to
   data/raw/<source>/<aoi_id>/ and skip the fetch if the cached file exists.
   `national` and `arizona_forests` are reserved aoi_ids.
@@ -115,9 +115,33 @@ No source registered so far needs credentials.
 - Forbidden data sources: <FILL>. Google Earth Engine is out of scope
   (PI, 2026-12-03).
 - Tracked directories: R/, scripts/, config/ (forests.yaml, project.yaml,
-  aois/), registry/, data/snapshots/, data/overrides/, logs/prompts/.
-- Gitignored directories: data/raw, data/extracted, data/processed (symlinks
-  to external storage), outputs/ (maps are regenerated from code), figures/,
+  aois/, dossier.yaml), registry/, data/snapshots/, data/overrides/,
+  logs/prompts/, .githooks/, and the lightweight products in outputs/ and
+  figures/ (next item).
+- **PROJECT EXCEPTION to the lab default (PI, 2026-12-04): lightweight
+  products are committed.** The lab default gitignores outputs/ and figures/.
+  In this project, files there with extension .png, .pdf, .md, .csv or
+  .meta.json are committed and pushed. Everything else there stays ignored,
+  including outputs/session_info.txt (which every .meta.json references).
+  Limits are in config/project.yaml: no committed file over 5 MB
+  (max_file_mb), and any commit adding more than 25 MB (flag_commit_mb) is
+  flagged to the PI. The limits are enforced by .githooks/pre-commit, written
+  in R. It also blocks data, rasters, geopackages, point clouds, credentials
+  and other file types under outputs/ and figures/. Install it once per clone
+  with `git config core.hooksPath .githooks`. check_pipeline_config() warns
+  if the hook is not installed, and fails if a tracked file breaks the
+  limits.
+- Never committed, even if small: raw, extracted or processed data, rasters
+  (.tif; derived rasters such as DEMs stay in the data store), point clouds,
+  geopackages, credentials.
+- Committed dossiers must name their data sources (Sentinel-2/Copernicus,
+  RAP, RAVG, MTBS, USGS, Forest Service). NAIP's STAC licence field reads
+  "proprietary": flag it to the PI before any NAIP-derived product is
+  committed.
+- Sensitive sites (config/aois/aoi_definitions.yaml sensitive_site_cn): before
+  every push, check that nothing committed gives site-level impact detail.
+- Gitignored: all of data/ except data/snapshots/ and data/overrides/;
+  everything under outputs/ and figures/ except the product types above;
   logs/run/, renv/library/.
 - Forest identifiers in config/forests.yaml are copied from the downloaded
   data. Script 01 stops if the source no longer matches them.

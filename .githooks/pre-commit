@@ -1,0 +1,45 @@
+#!/usr/bin/env Rscript
+# Pre-commit check for usfs-az-geo (PI, 2026-12-04). Install once per clone:
+#   git config core.hooksPath .githooks
+# Blocks a commit that stages:
+#   - any file larger than max_file_mb (config/project.yaml)
+#   - raw, extracted or processed data, rasters (.tif), geopackages, point
+#     clouds (.las/.laz), or credential files
+#   - under outputs/ or figures/, anything other than .png .pdf .md .csv .meta.json
+# Flags (warns, does not block) a commit adding more than flag_commit_mb in total.
+
+cfg <- yaml::read_yaml("config/project.yaml")
+max_mb <- cfg$max_file_mb %||% 5
+flag_mb <- cfg$flag_commit_mb %||% 25
+paths <- system2("git", c("diff", "--cached", "--name-only", "--diff-filter=ACMR"), stdout = TRUE)
+if (!length(paths)) quit(status = 0)
+
+size_of <- function(p) as.numeric(system2("git", c("cat-file", "-s", shQuote(paste0(":", p))), stdout = TRUE))
+sizes <- vapply(paths, size_of, 0) / 1024^2
+problems <- character(0)
+
+big <- paths[sizes > max_mb]
+if (length(big)) problems <- c(problems, sprintf("over %s MB: %s (%.2f MB)", max_mb, big, sizes[big]))
+
+forbidden <- grepl("^data/(raw|extracted|processed)(/|$)", paths) |
+  grepl("\\.(tif|tiff|gpkg|las|laz)$", paths, ignore.case = TRUE) |
+  grepl("(^|/)(\\.env|\\.Renviron|credentials[^/]*|[^/]*\\.pem|[^/]*\\.key)$", paths)
+if (any(forbidden)) problems <- c(problems, paste("never committed (data, raster, geopackage, point cloud or credential):", paths[forbidden]))
+
+prod <- grepl("^(outputs|figures)/", paths)
+bad_ext <- prod & !grepl("\\.(png|pdf|md|csv)$|\\.meta\\.json$", paths, ignore.case = TRUE)
+if (any(bad_ext)) problems <- c(problems, paste("not an allowed product type under outputs/ or figures/:", paths[bad_ext]))
+
+if (length(problems)) {
+  message("pre-commit: commit BLOCKED (see CLAUDE.md, committed products):")
+  message(paste0("  - ", problems, collapse = "\n"))
+  quit(status = 1)
+}
+total <- sum(sizes)
+if (total > flag_mb) {
+  message(sprintf("pre-commit: FLAG: this commit adds %.1f MB in %d files, more than the %s MB flag line. Allowed; report it to the PI.",
+                  total, length(paths), flag_mb))
+} else {
+  message(sprintf("pre-commit: ok, %.2f MB in %d files (largest %.2f MB).", total, length(paths), max(sizes)))
+}
+quit(status = 0)

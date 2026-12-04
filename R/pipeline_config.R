@@ -174,6 +174,22 @@ check_pipeline_config <- function() {
     }
   }
 
+  # Committed products (PI, 2026-12-04): the pre-commit hook enforces the
+  # limits at commit time. Here, check that the hook is installed and that
+  # nothing already tracked breaks the limits.
+  hooks <- suppressWarnings(system2("git", c("config", "--get", "core.hooksPath"), stdout = TRUE, stderr = FALSE))
+  if (identical(hooks, ".githooks")) ok("pre-commit hook installed (core.hooksPath = .githooks)") else
+    warning("Pre-commit size and type checks are not installed. Run: git config core.hooksPath .githooks", call. = FALSE)
+  tracked <- suppressWarnings(system2("git", c("ls-files"), stdout = TRUE, stderr = FALSE))
+  if (length(tracked) && !is.null(cfg$max_file_mb)) {
+    tsz <- file.size(tracked) / 1024^2
+    over <- tracked[!is.na(tsz) & tsz > cfg$max_file_mb]
+    if (length(over)) bad(paste0("tracked file(s) over ", cfg$max_file_mb, " MB: ", paste(over, collapse = ", ")))
+    else ok(sprintf("no tracked file over %s MB (largest %.2f MB)", cfg$max_file_mb, max(tsz, na.rm = TRUE)))
+    never <- tracked[grepl("^data/(raw|extracted|processed)(/|$)|\\.(tif|tiff|gpkg|las|laz)$", tracked, ignore.case = TRUE)]
+    if (length(never)) bad(paste0("tracked data, raster, geopackage or point-cloud file(s): ", paste(never, collapse = ", ")))
+  }
+
   if (length(problems)) stop("check_pipeline_config() found ", length(problems), " problem(s).", call. = FALSE)
   invisible(TRUE)
 }

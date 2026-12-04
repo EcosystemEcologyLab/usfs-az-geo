@@ -369,7 +369,7 @@ sources:
     status: verified
     usable: "yes"
     usable_notes: >-
-      Planetary Computer with an anonymous SAS token, windowed COG reads. Licence terms unchecked. The Earth Search alternate is Requester Pays (not usable).
+      Planetary Computer with an anonymous SAS token, windowed COG reads. Licence label "proprietary", terms unchecked: flag to the PI before any NAIP-derived product is committed (PI, 2026-12-04). The Earth Search alternate is Requester Pays (not usable).
     fetch_status: not implemented
     notes: >-
       Search over bbox -110.90,31.70,-110.85,31.75 returned items dated

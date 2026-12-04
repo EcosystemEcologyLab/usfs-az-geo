@@ -11,3 +11,9 @@ min_free_gib: 40
 # PI decision 2026-12-03: no lidar point clouds until an external drive is
 # added. fetch_lidar() refuses to run while this is false.
 allow_point_clouds: false
+
+# Committed products (PI, 2026-12-04): no committed file over max_file_mb;
+# flag (warn, do not block) any commit adding more than flag_commit_mb in
+# total. Enforced by .githooks/pre-commit and checked by check_pipeline_config().
+max_file_mb: 5
+flag_commit_mb: 25
