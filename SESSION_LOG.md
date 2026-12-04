@@ -11,6 +11,73 @@ Write entries as work completes, then commit and push before the session ends
 or hands back. An entry that lives only in the working tree, or only locally,
 is treated as lost.
 
+## 2026-12-04 00:46 UTC — Lightweight products committed (project exception)
+
+PI decision 2026-12-04: lightweight products are committed and pushed. This
+is a project exception to the lab default, recorded in CLAUDE.md.
+
+1. **.gitignore** (b3671a2). Under outputs/ and figures/, only .png, .pdf,
+   .md, .csv and .meta.json are tracked; everything else there stays
+   ignored, including outputs/session_info.txt. All of data/ is ignored
+   except data/snapshots/ and data/overrides/. .tif/.tiff, .gpkg and
+   .las/.laz are ignored everywhere.
+2. **Size limits: both a pre-commit hook and check_pipeline_config().**
+   - .githooks/pre-commit (R) is the enforcement point, because
+     check_pipeline_config() runs only when a script runs, not at commit
+     time. It blocks any staged file over 5 MB. It also blocks data paths,
+     rasters, geopackages, point clouds, credential files, and any product
+     type not on the list under outputs/ or figures/. It flags (warns, does
+     not block) a commit adding more than 25 MB. The limits are in
+     config/project.yaml (max_file_mb, flag_commit_mb).
+   - Installed with `git config core.hooksPath .githooks`, which each clone
+     needs once (CLAUDE.md).
+   - check_pipeline_config() warns if the hook is not installed, and fails
+     if a tracked file is over 5 MB or is data, a raster, a geopackage or a
+     point cloud.
+   - Tested: a staged 5.7 MB PNG and a .tif were both blocked.
+3. **Never committed:** data, rasters (DEMs included), point clouds,
+   geopackages, credentials. Recorded in CLAUDE.md and enforced by the hook.
+4. **Council Rocks check (before each push).** Nothing committed gives
+   site-level impact detail: no burned area, severity, condition, marker or
+   label for the site. The West Stronghold dossier lists Knob Hill 2018 for
+   the AOI as a whole, with no area. The site's name and ID appear in the
+   AOI definitions, the West Stronghold AOI file and its metadata, the area
+   table, the README and this log (public Forest Service data). The
+   statement that it "has rock art" (aoi_definitions.yaml, the verbatim
+   prompt log, this log) stays as is: PI decision 2026-12-04, "leave as
+   is". The 10 m Sentinel-2 panel shows the ground inside the AOI.
+5. **Attribution.** Every dossier .md now ends with "Data sources and
+   attribution", naming Sentinel-2/Copernicus, RAP, MTBS, RAVG, BAER, USGS
+   (3DEP/TNM, and WBD where it defines the AOI) and the Forest Service. The
+   panel PNG carries a credit line in its header. The Copernicus wording
+   "Contains modified Copernicus Sentinel data 2026" was read from the legal
+   notice itself (2026-12-04, sentinels.copernicus.eu; the sentinel.esa.int
+   link in the registry no longer resolves) and recorded in the registry.
+   RAP's citation terms are still not recorded and are stated as pending in
+   each dossier. NAIP: the registry and CLAUDE.md now require a flag to the
+   PI before any NAIP-derived product is committed. No NAIP product exists.
+6. **Commits.**
+   - fb3e265: the six-forest map (produced at 96fbde3), the AOI overview
+     map and the area table (produced at 8451069). Their .meta.json files
+     are unchanged: produced then, committed now.
+   - c015ccb: the seven dossiers. **Departure from the instruction, by PI
+     choice:** they were not committed as produced at 9e1bcca. Adding
+     attribution meant changing the pages, so the PI chose to regenerate
+     all seven from a clean tree at 427ecf7. All 14 dossier .meta.json
+     files record 427ecf7. The content is otherwise the same as at 9e1bcca
+     (same cached data and scenes), plus the attribution section and credit
+     line.
+7. **Size added:** 27.45 MB in 41 files since 050797b. Products alone:
+   27.37 MB in 34 files, 0.96 MB in fb3e265 and 26.4 MB in c015ccb. The
+   hook FLAGGED c015ccb (26.4 MB, over 25 MB). It was allowed, as the rule
+   says, and is reported to the PI. The largest file is 4.41 MB
+   (cave_creek_dossier_panel.png). Each dossier panel is 3.1 to 4.4 MB, so
+   regenerating all seven will be flagged every time; a lower resolution
+   or JPEG-in-PDF would bring them down.
+
+Open: every .meta.json references outputs/session_info.txt, which is not a
+tracked type and so is not committed.
+
 ## 2026-12-04 00:05 UTC — Site dossiers, step 3: seven dossiers produced
 
 **Code.**
